@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs",
     "typecheck": "tsc --noEmit",
     "deploy": "npm run build && wrangler pages deploy --project-name beman --branch main --commit-dirty=true",
     "preview:cf": "npm run build && wrangler pages dev"
@@ -22,6 +24,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",

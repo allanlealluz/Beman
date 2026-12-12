@@ -9,3 +9,6 @@ coverage
 .DS_Store
 supabase/.temp
 .supabase
+playwright-report
+test-results
+blob-report
