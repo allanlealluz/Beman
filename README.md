@@ -1,17 +1,39 @@
 # Beman — foco, rotina e reflexão
 
-Um único app para citações, rotina diária e sessões de foco. As citações vêm
-sempre de APIs públicas — não há frases prontas no código.
+[![CI](https://github.com/allanlealluz/Beman/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/allanlealluz/Beman/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/demo-beman.pages.dev-2ea44f)](https://beman.pages.dev)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-O app funciona 100% local (offline, sem cadastro) e, opcionalmente, sincroniza os
-dados entre dispositivos com uma conta no Supabase.
+App **local-first** de produtividade que reúne rotina diária, Pomodoro e
+citações em um só lugar. Funciona offline e sem cadastro; conta e sincronização
+entre dispositivos são **opcionais e aditivas**. As citações vêm sempre de APIs
+públicas — não existe uma coleção de frases embutida no código.
 
-## O que já funciona
+<p align="center">
+  <img src="docs/screenshots/hoje.png" alt="Tela Hoje do Beman, com rotina, citação e progresso da meta" width="880">
+</p>
+
+## O que este projeto demonstra
+
+- **Estado local soberano**: o app abre, lê e grava sem rede. A nuvem nunca é
+  pré-requisito para usar o produto.
+- **Sincronização com resolução de conflito**: `last-write-wins` explícito, com
+  carimbo de tempo e envio com debounce.
+- **Backend real com RLS**: Supabase Auth + Postgres; cada usuário só enxerga a
+  própria linha. O isolamento foi testado com duas contas.
+- **Timer correto por construção**: baseado em timestamp, não em contador — o
+  tempo continua certo ao trocar de aba, suspender o celular ou recarregar.
+- **Integrações resilientes**: quatro APIs de citação com cache, timeout,
+  fallback e tradução automática.
+- **Ciclo completo de entrega**: testes unitários, E2E, CI, deploy no Cloudflare
+  Pages, HTTPS, CSP e HSTS.
+
+## Funcionalidades
 
 - **Hoje**: saudação, data, citação do dia, progresso da meta, streak, rotina do
-  dia e um lembrete gentil da próxima tarefa.
-- **Foco**: Pomodoro com foco, pausa curta e pausa longa; timer baseado em
-  horário real; pausar/retomar/encerrar; tarefa vinculada; sessões do dia.
+  dia e lembrete gentil da próxima tarefa.
+- **Foco**: Pomodoro com foco, pausa curta e pausa longa; pausar, retomar,
+  encerrar ou concluir; tarefa vinculada; sessões do dia.
 - **Rotina**: criar, editar, pausar e remover itens recorrentes por dia da
   semana, com horário e pomodoros estimados.
 - **Citações**: categorias (aleatória, Bíblia, estoicos, Nietzsche) e busca por
@@ -19,25 +41,92 @@ dados entre dispositivos com uma conta no Supabase.
 - **Histórico**: tempo focado, sessões, tarefas concluídas, streak e gráfico dos
   últimos 14 dias.
 - **Ajustes**: durações do timer, meta diária, som, início automático,
-  notificações do navegador, conta e sincronização, exportar/importar JSON e
-  limpar dados.
-- **Conta (opcional)**: criar conta com e-mail (e Google, se configurado) e
-  sincronizar rotina, tarefas, sessões e ajustes entre dispositivos.
-- Layout responsivo com navegação lateral no desktop e barra inferior no mobile.
+  notificações, conta e sincronização, exportar/importar JSON e limpar dados.
+- **Conta (opcional)**: cadastro por e-mail (e Google, se configurado) e
+  sincronização de rotina, tarefas, sessões e ajustes.
+- Layout responsivo: navegação lateral no desktop e barra inferior no mobile.
+
+## Capturas
+
+| Foco | Rotina |
+| :---: | :---: |
+| ![Tela Foco](docs/screenshots/foco.png) | ![Tela Rotina](docs/screenshots/rotina.png) |
+| **Histórico** | **Citações** |
+| ![Tela Histórico](docs/screenshots/historico.png) | ![Tela Citações](docs/screenshots/citacoes.png) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile-hoje.png" alt="Tela Hoje no mobile" width="280">
+  <br>
+  <sub>Layout mobile — capturas geradas por <code>npm run screenshots</code>.</sub>
+</p>
 
 ## Stack
 
-- Vite + React + TypeScript
-- React Router (`HashRouter`, compatível com GitHub Pages)
-- Zustand com `persist` em `localStorage`
-- Supabase (Auth + Postgres com RLS) para conta e sincronização opcional
-- Lucide React para ícones
-- Vitest para testes de domínio e store
-- Cloudflare Pages para hospedagem estática
+| Camada | Escolha |
+|---|---|
+| UI | React 19 + TypeScript `strict` |
+| Build | Vite 8 |
+| Rotas | React Router 7 (`BrowserRouter` + fallback SPA) |
+| Estado | Zustand com `persist` em `localStorage` |
+| Nuvem (opcional) | Supabase Auth + Postgres com RLS |
+| Testes | Vitest (domínio e stores) + Playwright (E2E) |
+| Deploy | Cloudflare Pages (Wrangler) |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  subgraph Browser["Navegador — local-first"]
+    UI["React + TypeScript"] --> Store["Stores Zustand"]
+    Store --> LS[("localStorage<br/>beman.app.v1")]
+    Timer["Timer por timestamp"] --> Store
+    Store --> Cache[("Cache de citações<br/>com TTL")]
+  end
+
+  Store -. "conta opcional" .-> Sync["Sync com debounce<br/>last-write-wins"]
+  Sync --> Auth["Supabase Auth"]
+  Sync --> DB[("Postgres<br/>public.app_state + RLS")]
+  Cache --> APIs["Bible API · Wikiquote<br/>DummyJSON · MyMemory"]
+```
+
+O `localStorage` é a cópia de trabalho. Com uma conta, o estado também é gravado
+em **uma linha JSONB por usuário** em `public.app_state`. Cada alteração local
+carimba `updatedAt`; ao abrir ou entrar, o app compara o carimbo local com o
+remoto e baixa ou envia o lado mais novo. Sem internet, tudo continua local e o
+envio fica pendente.
+
+### Timer
+
+O timer **não decrementa um contador**. A sessão guarda `startedAt`,
+`pausedSeconds`/`pausedAt`, `plannedSeconds` e `status`. O tempo restante é
+derivado a cada segundo:
+
+```ts
+const decorrido = Date.now() - startedAt - pausadoMs;
+const restante = Math.max(0, plannedSeconds * 1000 - decorrido);
+```
+
+O `setInterval` apenas redesenha a tela. Sessões que expiram enquanto o app está
+fechado são concluídas na próxima abertura e registradas no histórico.
+
+### Citações 100% via API
+
+| Fonte | Uso |
+|---|---|
+| [Bible API](https://bible-api.com) (BPM) | Versículos em português, domínio público |
+| [Wikiquote pt](https://pt.wikiquote.org) | Marco Aurélio, Sêneca, Epicteto e Nietzsche |
+| [DummyJSON Quotes](https://dummyjson.com/docs/quotes) | Citações em inglês |
+| [MyMemory](https://mymemory.translated.net) | Tradução automática para português |
+
+O parser do Wikiquote entende `{{Citação temática}}`, remove referências, links e
+templates aninhados e ignora seções “Sobre o autor”. As requisições passam por
+uma fila com atraso para evitar `429`, e citações/traduções ficam em cache com
+TTL. Se uma fonte falha, o serviço tenta a próxima; a última citação carregada
+continua visível.
 
 ## Como rodar
 
-Requisitos: Node 20+.
+Requisitos: **Node 22+**.
 
 ```bash
 npm install
@@ -54,13 +143,6 @@ cp .env.example .env.local
 
 Sem `.env.local`, o app abre normalmente e mostra a nuvem como desativada.
 
-Build de produção:
-
-```bash
-npm run build
-npm run preview
-```
-
 ### Scripts
 
 | Script | O que faz |
@@ -68,243 +150,159 @@ npm run preview
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Typecheck + build em `dist/` |
 | `npm run preview` | Prévia do build |
-| `npm run test` | Testes com Vitest |
+| `npm test` | Testes unitários com Vitest |
 | `npm run test:watch` | Testes em modo watch |
+| `npm run test:e2e` | Testes E2E com Playwright |
+| `npm run screenshots` | Gera as capturas de `docs/screenshots/` |
 | `npm run typecheck` | Checagem de tipos |
 | `npm run deploy` | Build + publicação no Cloudflare Pages |
-| `npm run preview:cf` | Prévia local do build no runtime do Cloudflare |
+| `npm run preview:cf` | Prévia local no runtime do Cloudflare |
+
+Para rodar o E2E pela primeira vez, instale o navegador do Playwright:
+
+```bash
+npx playwright install chromium
+```
+
+O script de capturas sobe um Vite próprio e semeia dados de exemplo, então não
+depende de um servidor aberto em outro terminal.
 
 > No Windows, se `npm` for bloqueado por política de execução, use `npm.cmd`.
 
-## Como o timer funciona
+## Decisões de engenharia (e o que custaram)
 
-O timer **não decrementa um contador**. A sessão guarda:
+| Decisão | Por quê | Tradeoff |
+|---|---|---|
+| Estado local soberano; nuvem aditiva | Abre e funciona sem rede ou login | O sync precisa resolver conflito |
+| Uma linha JSONB por usuário | Schema evolui sem migrações; RLS simples | Sem merge por entidade; LWW pode perder edição concorrente |
+| `last-write-wins` por `updatedAt` | Previsível, barato e fácil de auditar | Edições simultâneas em dois aparelhos podem se sobrescrever |
+| Timer por timestamp | Correto após suspender, trocar de aba ou recarregar | Recalcula a cada render; sessão expirada só é fechada no próximo tick |
+| Citações só por API + cache/fallback | Conteúdo real e variado, sem frases fixas | Depende de terceiros; parser pode quebrar se o formato mudar |
+| `BrowserRouter` + `_redirects` | URLs limpas e compartilháveis | A hospedagem precisa de fallback para `index.html` |
+| CSP com allow-list | Reduz superfície de XSS e clickjacking | Adicionar uma API de citação exige atualizar a política |
+| Senha mínima de 8 caracteres | Barreira mínima sem impor regras de composição | Ainda não há MFA nem “esqueci a senha” na interface |
 
-- `startedAt`
-- `pausedSeconds` / `pausedAt`
-- `plannedSeconds`
-- `status`
+A sincronização foi deliberadamente mantida simples: um documento por usuário,
+sem resolução por campo. Para o escopo pessoal do app, isso é suficiente e
+mantém o modelo mental (“o mais novo vence”) previsível. Um merge por entidade
+seria a evolução natural caso o uso passe a ser simultâneo em vários aparelhos.
 
-O tempo restante é calculado a cada segundo:
-
-```ts
-const decorrido = Date.now() - startedAt - pausadoMs;
-const restante = Math.max(0, plannedSeconds * 1000 - decorrido);
-```
-
-O `setInterval` apenas redesenha a tela. Isso mantém o tempo correto ao trocar de
-aba, bloquear o celular ou recarregar a página. Sessões expiradas são concluídas
-automaticamente e registradas no histórico.
-
-## Citações 100% via API
-
-Não existe array de frases no código. As fontes são:
-
-| Fonte | Uso |
-|---|---|
-| [Bible API](https://bible-api.com) (BPM) | Versículos em português, domínio público |
-| [Wikiquote pt](https://pt.wikiquote.org) | Marco Aurélio, Sêneca, Epicteto e Nietzsche |
-| [DummyJSON Quotes](https://dummyjson.com/docs/quotes) | Citações em inglês |
-| [MyMemory](https://mymemory.translated.net) | Tradução automática para português |
-
-Detalhes de implementação:
-
-- A Bíblia usa o identificador `bpm` (o antigo `almeida` não existe mais).
-- O parser do Wikiquote entende `{{Citação temática}}`, remove referências,
-  links e templates aninhados e ignora seções “Sobre o autor”.
-- Requisições ao Wikiquote passam por uma fila com atraso para evitar `429`.
-- Citações e traduções ficam em cache com TTL (7 dias para Wikiquote, 30 dias
-  para traduções).
-- Se uma fonte falhar, o serviço tenta a próxima. A última citação carregada
-  continua visível quando a atualização falha.
-- As APIs mortas `stoic-quotes.com` e `quote-garden.onrender.com` foram removidas.
-
-## Dados e sincronização
-
-Por padrão, tudo fica no `localStorage` deste navegador:
-
-- `beman.app.v1` — perfil, ajustes, rotina, tarefas diárias e sessões
-- `beman.quote.v1` — última citação carregada
-- `beman.cache.*` — cache das APIs com expiração
-
-Com uma conta (opcional), o mesmo estado também fica em uma linha da tabela
-`public.app_state` no Supabase, protegida por RLS: cada usuário só lê e grava a
-própria linha.
-
-- Cada alteração local carimba `updatedAt` e agenda um envio com debounce.
-- Ao entrar/abrir, o app compara o carimbo local com o remoto (*last-write-wins*)
-  e baixa ou envia o que for mais novo.
-- Sem internet, tudo continua funcionando localmente; o envio fica pendente.
-- O `localStorage` continua sendo a cópia offline.
-
-Detalhes de instalação, URLs de login, Google OAuth e solução de problemas estão
-em [`supabase/README.md`](supabase/README.md).
-
-O projeto Supabase deste app já está criado e configurado. As credenciais
-públicas ficam em `.env.local` (fora do git — use `.env.example` como modelo) e
-o cadastro por e-mail está sem confirmação obrigatória, para simplificar o uso
-pessoal. O login com Google ainda não está habilitado.
-
-Use **Ajustes → Seus dados** para exportar um JSON, importar em outro navegador
-ou limpar tudo. A importação valida o formato, carimba como alteração local e
-substitui os dados atuais (quando logado, o backup importado é enviado à nuvem).
-
-### Modelo principal
-
-```ts
-type RoutineItem = {
-  id: string;
-  title: string;
-  weekdays: number[];       // 0 = domingo ... 6 = sábado
-  scheduledTime?: string;   // "09:00"
-  estimatedPomodoros: number;
-  active: boolean;
-};
-
-type DailyTask = {
-  id: string;
-  routineItemId?: string;
-  date: string;             // "2026-12-12", no fuso local
-  title: string;
-  status: 'pending' | 'done' | 'skipped';
-  pomodorosDone: number;
-  estimatedPomodoros: number;
-};
-
-type FocusSession = {
-  id: string;
-  taskId?: string;
-  mode: 'focus' | 'short_break' | 'long_break';
-  plannedSeconds: number;
-  startedAt: string;
-  endedAt?: string;
-  pausedSeconds: number;
-  status: 'running' | 'paused' | 'completed' | 'abandoned';
-};
-
-type AppData = {
-  schemaVersion: number;
-  updatedAt: string;        // ISO da última alteração, usado no sync
-  profile: { name: string };
-  settings: Settings;
-  routineItems: RoutineItem[];
-  dailyTasks: DailyTask[];
-  sessions: FocusSession[];
-};
-```
-
-As tarefas do dia são geradas de forma preguiçosa: quando o app abre, ele cria
-as tarefas daquele dia a partir dos itens ativos da rotina. Não há cron nem
-servidor.
-
-## Estrutura
-
-```text
-src/
-  app/
-    SessionWatcher.tsx     # conclusão automática, título da aba, som, wake lock
-  components/              # shell, citação, progresso, tarefas, conta, toasts…
-  domain/                  # tipos, datas, timer, tarefas, estatísticas, parser, sync
-  hooks/
-  lib/                     # ids, formatação, som
-  pages/                   # Hoje, Foco, Rotina, Citações, Histórico, Ajustes
-  services/                # HTTP, cache, APIs de citação, Supabase e sync
-  store/                   # Zustand (dados do app, citação e nuvem)
-  styles/global.css
-supabase/                  # migration SQL + guia de configuração
-legacy/                    # site estático antigo preservado
-```
-
-## Testes
+## Qualidade e testes
 
 ```bash
-npm run test
+npm test          # 62 testes unitários
+npm run test:e2e  # 2 fluxos ponta a ponta
+npm run build     # typecheck + bundle
 ```
 
-Cobrem o cálculo do timer (incluindo pausa e expiração), geração e ordenação de
-tarefas, estatísticas/streak, parser do Wikiquote, resolução de conflito da
-sincronização e ações principais do store (sessões, tarefas, import/export,
-carimbos de tempo).
+Os testes unitários cobrem cálculo de timer (pausa, retomada e expiração),
+geração e ordenação de tarefas, estatísticas/streak, parser do Wikiquote,
+resolução de conflito da sincronização, import/export e ações principais das
+stores.
+
+Os testes E2E cobrem o fluxo crítico — criar um item de rotina, concluir a
+tarefa gerada, iniciar/pausar/retomar/concluir uma sessão de foco e chegar ao
+histórico — além de deep links sem `#` (`/settings`, `/history`).
+
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em todo
+push e pull request:
+
+- `quality`: `npm ci`, typecheck, testes e build;
+- `e2e`: instala o Chromium e roda o Playwright, guardando o relatório em caso
+  de falha.
+
+## Segurança
+
+- **RLS por usuário** em `public.app_state`: leitura, inserção, atualização e
+  exclusão só alcançam a própria linha.
+- **Isolamento verificado com duas contas**: update/delete cruzados afetaram 0
+  linhas, insert cruzado retornou 403 e requisição anônima retornou 401.
+- **CSP e HSTS** em [`public/_headers`](public/_headers), com allow-list para
+  Supabase e as APIs de citação. `style-src` permite `'unsafe-inline'` por causa
+  dos estilos inline do React e das fontes; scripts continuam restritos a
+  `'self'`.
+- **Segredos fora do git**: `.env.local` é ignorado; só a URL e a chave anônima
+  (públicas por natureza) chegam ao bundle.
+- **Senha mínima de 8 caracteres**, validada na UI e no Supabase Auth.
+- `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+  `Permissions-Policy` e `Cross-Origin-Opener-Policy` também são enviados.
+
+Limitações conscientes: não há MFA, recuperação de senha na interface nem
+exclusão de conta pelo app. Para uso pessoal, o cadastro por e-mail usa
+confirmação automática; um produto público deveria exigir verificação de e-mail
+e SMTP próprio.
 
 ## Deploy
 
-O app é publicado no **Cloudflare Pages**: <https://beman.pages.dev>.
+Produção: **<https://beman.pages.dev>**
 
-O build usa `base: './'` e `HashRouter`, então é um site estático puro. Como as
-rotas usam `#`, não é necessário fallback de SPA nem redirects.
+O build é estático. O [`public/_redirects`](public/_redirects) garante que rotas
+como `/settings` e `/history` funcionem ao serem abertas diretamente:
 
-### Publicar uma nova versão
+```text
+/*  /index.html  200
+```
+
+Publicar uma nova versão:
 
 ```bash
 npx wrangler login   # só na primeira vez
 npm run deploy
 ```
 
-O script `deploy` roda o typecheck, o build em `dist/` e envia o resultado para o
-projeto `beman` do Cloudflare (branch de produção `main`). O endereço de produção
-é estável: <https://beman.pages.dev>.
+O script roda o build e envia `dist/` para o projeto `beman` no Cloudflare Pages
+(branch de produção `main`). `wrangler.toml` define o projeto e a pasta de saída;
+`public/_headers` define cache e cabeçalhos de segurança.
 
-Configuração usada:
+As variáveis `VITE_*` são embutidas no build. Para deploy local, mantenha
+`.env.local` na raiz. Para deploy contínuo no Cloudflare, cadastre
+`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e, se usar,
+`VITE_SUPABASE_GOOGLE` nas variáveis de ambiente do projeto — trocar qualquer
+uma exige um novo build.
 
-- `wrangler.toml` — nome do projeto, `pages_build_output_dir = "dist"` e data de
-  compatibilidade.
-- `public/_headers` — cabeçalhos de segurança e cache imutável para `/assets/*`.
-  Não há CSP para não bloquear as APIs de citação nem as fontes do Google Fonts.
+## Limitações e próximos passos
 
-Sem login, o Wrangler salva o token OAuth localmente. Em CI, use
-`CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
-
-### Variáveis do Supabase no deploy
-
-As variáveis `VITE_*` são embutidas no bundle durante o build. Para publicar com
-conta e sincronização:
-
-- **Deploy com `npm run deploy`**: mantenha `.env.local` na raiz; o build local lê
-  esse arquivo.
-- **Deploy contínuo do Cloudflare**: cadastre `VITE_SUPABASE_URL`,
-  `VITE_SUPABASE_ANON_KEY` e, se usar, `VITE_SUPABASE_GOOGLE` em **Settings →
-  Environment variables** do projeto no Cloudflare.
-
-Trocar uma variável exige um novo build.
-
-### Deploy contínuo (opcional)
-
-Para publicar automaticamente a cada push, conecte o repositório
-`allanlealluz/Beman` no painel do Cloudflare Pages:
-
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Production branch: `main`
-
-Assim o Cloudflare faz o build a cada push, sem precisar rodar `npm run deploy`.
-
-### Outros provedores
-
-O mesmo `dist/` funciona em qualquer hospedagem estática (GitHub Pages, Netlify,
-Vercel). Basta publicar o conteúdo de `dist/`.
-
-## Limitações atuais
-
-- A sincronização é opcional e *last-write-wins*: edições simultâneas em dois
-  aparelhos podem sobrescrever uma à outra.
-- Ainda não há "esqueci a senha" na tela; redefina pelo painel do Supabase ou
-  configure o SMTP próprio.
+- Sync é *last-write-wins*: edições simultâneas podem se sobrescrever.
+- Sem “esqueci a senha” na UI; redefina pelo painel do Supabase ou configure SMTP.
 - Notificações do navegador só funcionam com o app aberto.
-- Limpar os dados apaga a cópia local e, se estiver logado, também a sincronizada;
+- Limpar os dados apaga a cópia local e, se logado, também a sincronizada;
   exporte um backup antes.
-- As citações dependem de APIs públicas e podem falhar ou mudar de formato.
+- Citações dependem de APIs públicas e podem falhar ou mudar de formato.
+- Roadmap: PWA instalável, Web Push, recuperação/exclusão de conta, merge de
+  conflitos por entidade e gráficos de consistência.
 
-## Próximas fases
+## Estrutura
 
-1. **Lembretes**: PWA instalável, Web Push, e-mail diário e lembretes nos
-   horários da rotina.
-2. **Conta**: recuperação de senha na interface, exclusão de conta e revisão de
-   conflitos de sincronização.
-3. **Produto**: calendário de consistência, gráficos, diário estoico, temas e
-   eventual app nativo com Capacitor.
+```text
+src/
+  app/          # bootstrap, SessionWatcher (título, som, wake lock, expiração)
+  components/   # shell, citação, progresso, tarefas, conta, toasts…
+  domain/       # tipos, datas, timer, tarefas, estatísticas, parser, sync
+  hooks/        # useNow e afins
+  lib/          # ids, formatação, som
+  pages/        # Hoje, Foco, Rotina, Citações, Histórico, Ajustes
+  services/     # HTTP, cache, APIs de citação, Supabase e sync
+  store/        # Zustand (dados, citação e nuvem)
+  styles/       # global.css
+supabase/       # migration SQL + guia de configuração
+e2e/            # testes Playwright
+scripts/        # geração de capturas
+legacy/         # site estático antigo preservado
+```
 
-## Site antigo
+## English summary
 
-A versão estática anterior foi preservada em `legacy/` (`index.html`, `CSS/`,
-`JS/` e `stoic.ico`). Ela não faz parte do build novo e pode ser removida quando
-não for mais útil como referência.
+Beman is a **local-first productivity app** built with React, TypeScript and
+Vite. It combines a daily routine, a Pomodoro timer and quotes fetched from
+public APIs. It works fully offline without an account; optional Supabase
+authentication adds cross-device sync backed by Postgres with row-level
+security.
+
+Highlights: timestamp-based timer that survives reloads and tab changes,
+last-write-wins sync, cached API integrations with fallbacks, 62 unit tests,
+2 Playwright E2E flows, GitHub Actions CI, and a Cloudflare Pages deployment
+with CSP/HSTS. The codebase and UI copy are in Brazilian Portuguese.
+
+## Licença
+
+[MIT](LICENSE) © AlephGoldstein
