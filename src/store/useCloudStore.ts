@@ -78,7 +78,7 @@ function friendlyAuthError(message: string): string {
     return 'Já existe uma conta com este e-mail.';
   }
   if (normalized.includes('password should be at least')) {
-    return 'A senha precisa ter pelo menos 6 caracteres.';
+    return 'A senha precisa ter pelo menos 8 caracteres.';
   }
   if (normalized.includes('unable to validate email')) {
     return 'E-mail inválido.';

@@ -51,7 +51,7 @@ function SignedOutForm() {
   const [busy, setBusy] = useState(false);
 
   const canSubmit =
-    !busy && email.trim().length > 3 && password.length >= 6;
+    !busy && email.trim().length > 3 && password.length >= 8;
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -111,9 +111,9 @@ function SignedOutForm() {
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          placeholder="Mínimo de 6 caracteres"
+          placeholder="Mínimo de 8 caracteres"
           autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-          minLength={6}
+          minLength={8}
           required
         />
       </label>
