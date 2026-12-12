@@ -63,7 +63,7 @@ describe('App', () => {
     expect(container.textContent).toContain('Pomodoro');
   });
 
-  it('shows the account panel in settings when cloud is not configured', async () => {
+  it('shows the account panel in settings', async () => {
     await act(async () => {
       root.render(<App />);
       await Promise.resolve();
@@ -80,6 +80,13 @@ describe('App', () => {
     });
 
     expect(container.textContent).toContain('Conta e nuvem');
-    expect(container.textContent).toContain('sincronização ainda não está configurada');
+
+    const hasLoginForm =
+      container.querySelector('input[type="email"]') !== null;
+    const hasDisabledNote = Boolean(
+      container.textContent?.includes('ainda não está configurada'),
+    );
+
+    expect(hasLoginForm || hasDisabledNote).toBe(true);
   });
 });

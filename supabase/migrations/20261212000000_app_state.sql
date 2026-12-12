@@ -36,6 +36,7 @@ create policy "app_state_delete_own"
   using (auth.uid() = user_id);
 
 grant select, insert, update, delete on public.app_state to authenticated;
+grant all on public.app_state to service_role;
 revoke all on public.app_state from anon;
 
 create or replace function public.beman_set_updated_at()
