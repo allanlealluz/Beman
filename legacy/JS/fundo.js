@@ -1,6 +1,6 @@
 const Fundo = (() => {
   const PENSADORES = [
-    'Friedrich Nietzsche', // primeiro pensador a aparecer
+    'Friedrich Nietzsche', 
     'Marcus Aurelius',
     'Seneca the Younger',
     'Epictetus',
