@@ -27,7 +27,7 @@ afterEach(async () => {
   });
   container.remove();
   vi.unstubAllGlobals();
-  window.location.hash = '';
+  window.history.replaceState({}, '', '/');
 });
 
 describe('App', () => {
@@ -50,7 +50,7 @@ describe('App', () => {
     });
 
     const focusLink = container.querySelector<HTMLAnchorElement>(
-      'a[href="#/focus"]',
+      'a[href="/focus"]',
     );
     expect(focusLink).not.toBeNull();
 
@@ -70,7 +70,7 @@ describe('App', () => {
     });
 
     const settingsLink = container.querySelector<HTMLAnchorElement>(
-      'a[href="#/settings"]',
+      'a[href="/settings"]',
     );
     expect(settingsLink).not.toBeNull();
 
@@ -88,5 +88,16 @@ describe('App', () => {
     );
 
     expect(hasLoginForm || hasDisabledNote).toBe(true);
+  });
+
+  it('renders a deep link directly, without a hash', async () => {
+    window.history.replaceState({}, '', '/focus');
+
+    await act(async () => {
+      root.render(<App />);
+      await Promise.resolve();
+    });
+
+    expect(container.textContent).toContain('Iniciar uma sessão');
   });
 });

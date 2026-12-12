@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { HashRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { SessionWatcher } from './app/SessionWatcher';
 import { AppShell } from './components/AppShell';
 import { ToastProvider } from './components/Toast';
@@ -45,7 +45,7 @@ function AppBootstrap() {
 export function App() {
   return (
     <ToastProvider>
-      <HashRouter>
+      <BrowserRouter>
         <AppBootstrap />
         <SessionWatcher />
         <AppShell>
@@ -59,7 +59,7 @@ export function App() {
             <Route path="*" element={<TodayPage />} />
           </Routes>
         </AppShell>
-      </HashRouter>
+      </BrowserRouter>
     </ToastProvider>
   );
 }
