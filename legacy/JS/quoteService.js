@@ -59,7 +59,6 @@ async function traduzir(texto, de = 'en', para = 'pt-BR') {
       if (CONFIG.MYMEMORY_EMAIL) params.set('de', CONFIG.MYMEMORY_EMAIL);
       const data = await fetchJSON(`https://api.mymemory.translated.net/get?${params}`);
       const t = data && data.responseData && data.responseData.translatedText;
-      // Quando a cota diária acaba, o MyMemory devolve um aviso no lugar da tradução
       if (Number(data.responseStatus) !== 200 || !t || /MYMEMORY WARNING/i.test(t)) {
         throw new Error('Tradução indisponível');
       }
