@@ -140,6 +140,11 @@ própria linha.
 Detalhes de instalação, URLs de login, Google OAuth e solução de problemas estão
 em [`supabase/README.md`](supabase/README.md).
 
+O projeto Supabase deste app já está criado e configurado. As credenciais
+públicas ficam em `.env.local` (fora do git — use `.env.example` como modelo) e
+o cadastro por e-mail está sem confirmação obrigatória, para simplificar o uso
+pessoal. O login com Google ainda não está habilitado.
+
 Use **Ajustes → Seus dados** para exportar um JSON, importar em outro navegador
 ou limpar tudo. A importação valida o formato, carimba como alteração local e
 substitui os dados atuais (quando logado, o backup importado é enviado à nuvem).
