@@ -42,6 +42,10 @@ interface AppStore {
   exportData: () => string;
   importData: (raw: string) => void;
   resetData: () => void;
+  /** Aplica dados vindos da nuvem preservando o carimbo de tempo remoto. */
+  replaceData: (raw: unknown) => void;
+  /** Marca o estado local como sincronizado com o horário do servidor. */
+  markSynced: (timestamp: number) => void;
 }
 
 export function getActiveSession(sessions: FocusSession[]): FocusSession | null {
@@ -95,11 +99,19 @@ function incrementTaskPomodoro(tasks: DailyTask[], taskId?: string): DailyTask[]
   );
 }
 
+/** Carimba a alteração para que a sincronização saiba qual lado é mais novo. */
+function touch(data: AppData): AppData {
+  return { ...data, updatedAt: new Date().toISOString() };
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function normalizeImportedData(raw: unknown): AppData {
+function normalizeAppData(
+  raw: unknown,
+  options: { keepTimestamp?: boolean } = {},
+): AppData {
   if (!isRecord(raw)) {
     throw new Error('O arquivo não contém um objeto de dados válido.');
   }
@@ -129,6 +141,13 @@ function normalizeImportedData(raw: unknown): AppData {
     ? (candidate.sessions as FocusSession[])
     : [];
 
+  const updatedAt =
+    options.keepTimestamp &&
+    typeof candidate.updatedAt === 'string' &&
+    candidate.updatedAt
+      ? candidate.updatedAt
+      : new Date().toISOString();
+
   return {
     ...INITIAL_DATA,
     ...(isRecord(candidate.settings)
@@ -138,6 +157,7 @@ function normalizeImportedData(raw: unknown): AppData {
       ? { profile: { ...INITIAL_DATA.profile, ...candidate.profile } }
       : {}),
     schemaVersion: 1,
+    updatedAt,
     routineItems,
     dailyTasks,
     sessions,
@@ -159,10 +179,10 @@ export const useAppStore = create<AppStore>()(
         if (!created.length) return;
 
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             dailyTasks: [...state.data.dailyTasks, ...created],
-          },
+          }),
         }));
       },
 
@@ -179,16 +199,16 @@ export const useAppStore = create<AppStore>()(
         };
 
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             routineItems: [...state.data.routineItems, item],
-          },
+          }),
         }));
       },
 
       updateRoutineItem: (id, patch) => {
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             routineItems: state.data.routineItems.map((item) =>
               item.id === id
@@ -211,14 +231,14 @@ export const useAppStore = create<AppStore>()(
                   }
                 : item,
             ),
-          },
+          }),
         }));
       },
 
       removeRoutineItem: (id) => {
         const today = todayKey();
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             routineItems: state.data.routineItems.filter(
               (item) => item.id !== id,
@@ -231,24 +251,24 @@ export const useAppStore = create<AppStore>()(
                   task.date >= today
                 ),
             ),
-          },
+          }),
         }));
       },
 
       toggleRoutineActive: (id) => {
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             routineItems: state.data.routineItems.map((item) =>
               item.id === id ? { ...item, active: !item.active } : item,
             ),
-          },
+          }),
         }));
       },
 
       setTaskStatus: (taskId, status) => {
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             dailyTasks: state.data.dailyTasks.map((task) =>
               task.id === taskId
@@ -260,7 +280,7 @@ export const useAppStore = create<AppStore>()(
                   }
                 : task,
             ),
-          },
+          }),
         }));
       },
 
@@ -279,28 +299,31 @@ export const useAppStore = create<AppStore>()(
         };
 
         set((state) => ({
-          data: { ...state.data, sessions: [...state.data.sessions, session] },
+          data: touch({
+            ...state.data,
+            sessions: [...state.data.sessions, session],
+          }),
         }));
       },
 
       pauseSession: () => {
         const now = new Date().toISOString();
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             sessions: state.data.sessions.map((session) =>
               session.status === 'running'
                 ? { ...session, status: 'paused', pausedAt: now }
                 : session,
             ),
-          },
+          }),
         }));
       },
 
       resumeSession: () => {
         const now = Date.now();
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             sessions: state.data.sessions.map((session) =>
               session.status === 'paused'
@@ -320,7 +343,7 @@ export const useAppStore = create<AppStore>()(
                   }
                 : session,
             ),
-          },
+          }),
         }));
       },
 
@@ -331,7 +354,7 @@ export const useAppStore = create<AppStore>()(
 
         const finished = finishSession(active, status, new Date());
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             sessions: state.data.sessions.map((session) =>
               session.id === active.id ? finished : session,
@@ -340,7 +363,7 @@ export const useAppStore = create<AppStore>()(
               status === 'completed' && active.mode === 'focus'
                 ? incrementTaskPomodoro(state.data.dailyTasks, active.taskId)
                 : state.data.dailyTasks,
-          },
+          }),
         }));
       },
 
@@ -369,7 +392,7 @@ export const useAppStore = create<AppStore>()(
         });
 
         set((state) => ({
-          data: { ...state.data, sessions, dailyTasks: tasks },
+          data: touch({ ...state.data, sessions, dailyTasks: tasks }),
         }));
 
         return expired.map((session) => session.id);
@@ -377,19 +400,19 @@ export const useAppStore = create<AppStore>()(
 
       updateSettings: (patch) => {
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             settings: { ...state.data.settings, ...patch },
-          },
+          }),
         }));
       },
 
       updateProfileName: (name) => {
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             profile: { ...state.data.profile, name: name.trim() },
-          },
+          }),
         }));
       },
 
@@ -427,10 +450,10 @@ export const useAppStore = create<AppStore>()(
         ];
 
         set((state) => ({
-          data: {
+          data: touch({
             ...state.data,
             routineItems: [...state.data.routineItems, ...items],
-          },
+          }),
         }));
 
         get().ensureTasksForDate(todayKey());
@@ -446,13 +469,25 @@ export const useAppStore = create<AppStore>()(
           throw new Error('O arquivo não é um JSON válido.');
         }
 
-        const data = normalizeImportedData(parsed);
+        const data = normalizeAppData(parsed);
         set({ data });
       },
 
       resetData: () => {
         const { profile } = get().data;
-        set({ data: { ...INITIAL_DATA, profile } });
+        set({ data: touch({ ...INITIAL_DATA, profile }) });
+      },
+
+      replaceData: (raw) => {
+        set({ data: normalizeAppData(raw, { keepTimestamp: true }) });
+      },
+
+      markSynced: (timestamp) => {
+        set((state) => {
+          const updatedAt = new Date(timestamp).toISOString();
+          if (state.data.updatedAt === updatedAt) return state;
+          return { data: { ...state.data, updatedAt } };
+        });
       },
     }),
     {

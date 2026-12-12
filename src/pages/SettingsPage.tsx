@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Toggle } from '../components/Toggle';
 import { useToast } from '../components/Toast';
+import { CloudAccount } from '../components/CloudAccount';
 import { clamp } from '../lib/format';
 import { useAppStore } from '../store/useAppStore';
 
@@ -131,12 +132,14 @@ export function SettingsPage() {
         </p>
         <h1>Ajustes</h1>
         <p className="page-subtitle">
-          Tudo fica salvo no seu navegador. Exporte um backup antes de limpar os
-          dados ou trocar de dispositivo.
+          Tudo fica salvo neste navegador. Com uma conta, os mesmos dados
+          acompanham você em outros dispositivos.
         </p>
       </header>
 
       <div className="settings-grid">
+        <CloudAccount />
+
         <section className="panel">
           <div className="panel-head">
             <h2>
@@ -165,7 +168,9 @@ export function SettingsPage() {
               <button type="submit" className="button button-primary">
                 Salvar nome
               </button>
-              <span className="panel-hint">Sem conta, sem envio para servidor.</span>
+              <span className="panel-hint">
+                Faz parte dos seus dados, local ou sincronizado.
+              </span>
             </div>
           </form>
         </section>
@@ -263,9 +268,9 @@ export function SettingsPage() {
             </span>
           </div>
           <p className="panel-sub">
-            Na Fase 0, o app avisa dentro da própria tela e pode usar a
-            notificação do navegador enquanto estiver aberto. Lembretes com o app
-            fechado (Web Push e e-mail) entram na próxima fase.
+            O app avisa dentro da própria tela e pode usar a notificação do
+            navegador enquanto estiver aberto. Lembretes com o app fechado (Web
+            Push e e-mail) entram na próxima fase.
           </p>
           <div className="panel-actions">
             <button
@@ -320,7 +325,7 @@ export function SettingsPage() {
               onClick={() => {
                 if (
                   window.confirm(
-                    'Apagar todos os dados deste navegador? Exporte um backup antes.',
+                    'Apagar todos os seus dados? Isso inclui a cópia local e, se você estiver logado, a sincronizada. Exporte um backup antes.',
                   ) &&
                   window.confirm('Tem certeza? Esta ação não pode ser desfeita.')
                 ) {
@@ -347,13 +352,13 @@ export function SettingsPage() {
 
         <section className="panel about-panel">
           <div className="panel-head">
-            <h2>Sobre a Fase 0</h2>
-            <span className="status-chip is-active">v0.1.0</span>
+            <h2>Sobre o Beman</h2>
+            <span className="status-chip is-active">v0.2.0</span>
           </div>
           <p>
-            Beman junta citações, rotina e foco em um só app. Nesta fase não há
-            login nem sincronização: os dados vivem no <code>localStorage</code>{' '}
-            deste navegador.
+            Beman junta citações, rotina e foco em um só app. Os dados vivem no{' '}
+            <code>localStorage</code> deste navegador e, se você entrar, são
+            sincronizados com a sua conta.
           </p>
           <p>
             As citações vêm de APIs públicas (Bible API, Wikiquote, DummyJSON e
@@ -361,8 +366,8 @@ export function SettingsPage() {
             pasta <code>legacy/</code> do repositório.
           </p>
           <p className="panel-hint">
-            Próximas fases: login com Google via Supabase, sincronização, PWA com
-            Web Push e resumo diário por e-mail.
+            Próximas fases: lembretes com o app fechado (PWA com Web Push) e
+            resumo diário por e-mail.
           </p>
         </section>
       </div>

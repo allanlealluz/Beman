@@ -62,4 +62,24 @@ describe('App', () => {
     expect(container.textContent).toContain('Iniciar uma sessão');
     expect(container.textContent).toContain('Pomodoro');
   });
+
+  it('shows the account panel in settings when cloud is not configured', async () => {
+    await act(async () => {
+      root.render(<App />);
+      await Promise.resolve();
+    });
+
+    const settingsLink = container.querySelector<HTMLAnchorElement>(
+      'a[href="#/settings"]',
+    );
+    expect(settingsLink).not.toBeNull();
+
+    await act(async () => {
+      settingsLink?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+
+    expect(container.textContent).toContain('Conta e nuvem');
+    expect(container.textContent).toContain('sincronização ainda não está configurada');
+  });
 });
