@@ -56,6 +56,8 @@ export interface Profile {
 
 export interface AppData {
   schemaVersion: number;
+  /** Última alteração local, usada para resolver conflitos de sincronização. */
+  updatedAt: string;
   profile: Profile;
   settings: Settings;
   routineItems: RoutineItem[];
@@ -76,6 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const INITIAL_DATA: AppData = {
   schemaVersion: 1,
+  updatedAt: '',
   profile: { name: '' },
   settings: DEFAULT_SETTINGS,
   routineItems: [],

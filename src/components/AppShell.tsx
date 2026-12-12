@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useCloudStore } from '../store/useCloudStore';
 
 interface NavItem {
   to: string;
@@ -29,7 +30,19 @@ function navClass({ isActive }: { isActive: boolean }): string {
   return `nav-link ${isActive ? 'is-active' : ''}`;
 }
 
+function cloudSummary(status: string, signedIn: boolean): string {
+  if (signedIn) {
+    if (status === 'syncing' || status === 'loading') return 'Sincronizando…';
+    if (status === 'error') return 'Erro ao sincronizar';
+    return 'Tudo sincronizado';
+  }
+  return 'Dados salvos neste navegador.';
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
+  const user = useCloudStore((state) => state.user);
+  const status = useCloudStore((state) => state.status);
+
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -53,9 +66,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         <p className="sidebar-foot">
-          Fase 0 · dados apenas neste navegador.
+          {cloudSummary(status, Boolean(user))}
           <br />
-          Login e sincronização chegam depois.
+          <NavLink to="/settings" className="sidebar-link">
+            {user ? 'Ver conta e nuvem' : 'Entrar para sincronizar'}
+          </NavLink>
         </p>
       </aside>
 

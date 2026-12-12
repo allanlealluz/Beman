@@ -11,6 +11,7 @@ import { RoutinePage } from './pages/RoutinePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TodayPage } from './pages/TodayPage';
 import { useAppStore } from './store/useAppStore';
+import { useCloudStore } from './store/useCloudStore';
 import { useQuoteStore } from './store/useQuoteStore';
 
 function AppBootstrap() {
@@ -19,6 +20,11 @@ function AppBootstrap() {
     (state) => state.completeExpiredSessions,
   );
   const loadQuote = useQuoteStore((state) => state.loadQuote);
+  const initCloud = useCloudStore((state) => state.init);
+
+  useEffect(() => {
+    initCloud();
+  }, [initCloud]);
 
   useEffect(() => {
     const sync = () => {

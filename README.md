@@ -3,8 +3,8 @@
 Um único app para citações, rotina diária e sessões de foco. As citações vêm
 sempre de APIs públicas — não há frases prontas no código.
 
-Este repositório está na **Fase 0**: tudo funciona localmente no navegador, sem
-login, backend ou sincronização.
+O app funciona 100% local (offline, sem cadastro) e, opcionalmente, sincroniza os
+dados entre dispositivos com uma conta no Supabase.
 
 ## O que já funciona
 
@@ -19,7 +19,10 @@ login, backend ou sincronização.
 - **Histórico**: tempo focado, sessões, tarefas concluídas, streak e gráfico dos
   últimos 14 dias.
 - **Ajustes**: durações do timer, meta diária, som, início automático,
-  notificações do navegador, exportar/importar JSON e limpar dados.
+  notificações do navegador, conta e sincronização, exportar/importar JSON e
+  limpar dados.
+- **Conta (opcional)**: criar conta com e-mail (e Google, se configurado) e
+  sincronizar rotina, tarefas, sessões e ajustes entre dispositivos.
 - Layout responsivo com navegação lateral no desktop e barra inferior no mobile.
 
 ## Stack
@@ -27,6 +30,7 @@ login, backend ou sincronização.
 - Vite + React + TypeScript
 - React Router (`HashRouter`, compatível com GitHub Pages)
 - Zustand com `persist` em `localStorage`
+- Supabase (Auth + Postgres com RLS) para conta e sincronização opcional
 - Lucide React para ícones
 - Vitest para testes de domínio e store
 - Cloudflare Pages para hospedagem estática
@@ -39,6 +43,16 @@ Requisitos: Node 20+.
 npm install
 npm run dev
 ```
+
+Cadastro e sincronização são opcionais. Para ativá-los, crie um projeto no
+Supabase (passo a passo em [`supabase/README.md`](supabase/README.md)) e copie as
+chaves:
+
+```bash
+cp .env.example .env.local
+```
+
+Sem `.env.local`, o app abre normalmente e mostra a nuvem como desativada.
 
 Build de produção:
 
@@ -105,16 +119,30 @@ Detalhes de implementação:
   continua visível quando a atualização falha.
 - As APIs mortas `stoic-quotes.com` e `quote-garden.onrender.com` foram removidas.
 
-## Dados locais
+## Dados e sincronização
 
-Tudo fica no `localStorage` deste navegador:
+Por padrão, tudo fica no `localStorage` deste navegador:
 
 - `beman.app.v1` — perfil, ajustes, rotina, tarefas diárias e sessões
 - `beman.quote.v1` — última citação carregada
 - `beman.cache.*` — cache das APIs com expiração
 
+Com uma conta (opcional), o mesmo estado também fica em uma linha da tabela
+`public.app_state` no Supabase, protegida por RLS: cada usuário só lê e grava a
+própria linha.
+
+- Cada alteração local carimba `updatedAt` e agenda um envio com debounce.
+- Ao entrar/abrir, o app compara o carimbo local com o remoto (*last-write-wins*)
+  e baixa ou envia o que for mais novo.
+- Sem internet, tudo continua funcionando localmente; o envio fica pendente.
+- O `localStorage` continua sendo a cópia offline.
+
+Detalhes de instalação, URLs de login, Google OAuth e solução de problemas estão
+em [`supabase/README.md`](supabase/README.md).
+
 Use **Ajustes → Seus dados** para exportar um JSON, importar em outro navegador
-ou limpar tudo. A importação valida o formato e substitui os dados atuais.
+ou limpar tudo. A importação valida o formato, carimba como alteração local e
+substitui os dados atuais (quando logado, o backup importado é enviado à nuvem).
 
 ### Modelo principal
 
@@ -148,6 +176,16 @@ type FocusSession = {
   pausedSeconds: number;
   status: 'running' | 'paused' | 'completed' | 'abandoned';
 };
+
+type AppData = {
+  schemaVersion: number;
+  updatedAt: string;        // ISO da última alteração, usado no sync
+  profile: { name: string };
+  settings: Settings;
+  routineItems: RoutineItem[];
+  dailyTasks: DailyTask[];
+  sessions: FocusSession[];
+};
 ```
 
 As tarefas do dia são geradas de forma preguiçosa: quando o app abre, ele cria
@@ -160,14 +198,15 @@ servidor.
 src/
   app/
     SessionWatcher.tsx     # conclusão automática, título da aba, som, wake lock
-  components/              # shell, citação, progresso, tarefas, toasts…
-  domain/                  # tipos, datas, timer, tarefas, estatísticas, parser
+  components/              # shell, citação, progresso, tarefas, conta, toasts…
+  domain/                  # tipos, datas, timer, tarefas, estatísticas, parser, sync
   hooks/
   lib/                     # ids, formatação, som
   pages/                   # Hoje, Foco, Rotina, Citações, Histórico, Ajustes
-  services/                # HTTP, cache e APIs de citação
-  store/                   # Zustand (dados do app + citação)
+  services/                # HTTP, cache, APIs de citação, Supabase e sync
+  store/                   # Zustand (dados do app, citação e nuvem)
   styles/global.css
+supabase/                  # migration SQL + guia de configuração
 legacy/                    # site estático antigo preservado
 ```
 
@@ -178,8 +217,9 @@ npm run test
 ```
 
 Cobrem o cálculo do timer (incluindo pausa e expiração), geração e ordenação de
-tarefas, estatísticas/streak, parser do Wikiquote e ações principais do store
-(sessões, tarefas, import/export).
+tarefas, estatísticas/streak, parser do Wikiquote, resolução de conflito da
+sincronização e ações principais do store (sessões, tarefas, import/export,
+carimbos de tempo).
 
 ## Deploy
 
@@ -209,6 +249,19 @@ Configuração usada:
 Sem login, o Wrangler salva o token OAuth localmente. Em CI, use
 `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
 
+### Variáveis do Supabase no deploy
+
+As variáveis `VITE_*` são embutidas no bundle durante o build. Para publicar com
+conta e sincronização:
+
+- **Deploy com `npm run deploy`**: mantenha `.env.local` na raiz; o build local lê
+  esse arquivo.
+- **Deploy contínuo do Cloudflare**: cadastre `VITE_SUPABASE_URL`,
+  `VITE_SUPABASE_ANON_KEY` e, se usar, `VITE_SUPABASE_GOOGLE` em **Settings →
+  Environment variables** do projeto no Cloudflare.
+
+Trocar uma variável exige um novo build.
+
 ### Deploy contínuo (opcional)
 
 Para publicar automaticamente a cada push, conecte o repositório
@@ -225,19 +278,23 @@ Assim o Cloudflare faz o build a cada push, sem precisar rodar `npm run deploy`.
 O mesmo `dist/` funciona em qualquer hospedagem estática (GitHub Pages, Netlify,
 Vercel). Basta publicar o conteúdo de `dist/`.
 
-## Limitações da Fase 0
+## Limitações atuais
 
-- Sem login e sem sincronização entre dispositivos.
+- A sincronização é opcional e *last-write-wins*: edições simultâneas em dois
+  aparelhos podem sobrescrever uma à outra.
+- Ainda não há "esqueci a senha" na tela; redefina pelo painel do Supabase ou
+  configure o SMTP próprio.
 - Notificações do navegador só funcionam com o app aberto.
-- Limpar os dados do site apaga tudo; exporte um backup.
+- Limpar os dados apaga a cópia local e, se estiver logado, também a sincronizada;
+  exporte um backup antes.
 - As citações dependem de APIs públicas e podem falhar ou mudar de formato.
 
 ## Próximas fases
 
-1. **Contas e sync**: Supabase Auth com Google, tabelas com RLS e migração dos
-   dados locais.
-2. **Cobrança externa**: PWA instalável, Web Push, e-mail diário, lembretes nos
-   horários da rotina e revisão do dia.
+1. **Lembretes**: PWA instalável, Web Push, e-mail diário e lembretes nos
+   horários da rotina.
+2. **Conta**: recuperação de senha na interface, exclusão de conta e revisão de
+   conflitos de sincronização.
 3. **Produto**: calendário de consistência, gráficos, diário estoico, temas e
    eventual app nativo com Capacitor.
 

@@ -62,4 +62,31 @@ describe('App', () => {
     expect(container.textContent).toContain('Iniciar uma sessão');
     expect(container.textContent).toContain('Pomodoro');
   });
+
+  it('shows the account panel in settings', async () => {
+    await act(async () => {
+      root.render(<App />);
+      await Promise.resolve();
+    });
+
+    const settingsLink = container.querySelector<HTMLAnchorElement>(
+      'a[href="#/settings"]',
+    );
+    expect(settingsLink).not.toBeNull();
+
+    await act(async () => {
+      settingsLink?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+
+    expect(container.textContent).toContain('Conta e nuvem');
+
+    const hasLoginForm =
+      container.querySelector('input[type="email"]') !== null;
+    const hasDisabledNote = Boolean(
+      container.textContent?.includes('ainda não está configurada'),
+    );
+
+    expect(hasLoginForm || hasDisabledNote).toBe(true);
+  });
 });

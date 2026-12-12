@@ -157,8 +157,7 @@ describe('useAppStore sessions', () => {
   });
 });
 
-describe('useAppStore data portability', () => {
-  it('exports and imports data', () => {
+describe('useAppStore data portability', () => {  it('exports and imports data', () => {
     useAppStore.getState().addRoutineItem({
       title: 'Escrever',
       weekdays: [1],
@@ -189,5 +188,53 @@ describe('useAppStore data portability', () => {
 
     expect(useAppStore.getState().data.profile.name).toBe('Maria');
     expect(useAppStore.getState().data.routineItems).toHaveLength(0);
+  });
+});
+
+describe('useAppStore sync metadata', () => {
+  it('stamps updatedAt on local changes', () => {
+    expect(useAppStore.getState().data.updatedAt).toBe('');
+
+    useAppStore.getState().updateProfileName('Ana');
+
+    expect(
+      Date.parse(useAppStore.getState().data.updatedAt),
+    ).toBeGreaterThan(0);
+  });
+
+  it('replaces data preserving the remote timestamp', () => {
+    const stamp = '2026-12-01T10:00:00.000Z';
+
+    useAppStore.getState().replaceData({
+      ...INITIAL_DATA,
+      updatedAt: stamp,
+      profile: { name: 'Nuvem' },
+    });
+
+    expect(useAppStore.getState().data.updatedAt).toBe(stamp);
+    expect(useAppStore.getState().data.profile.name).toBe('Nuvem');
+  });
+
+  it('marks the local state as synced with the server timestamp', () => {
+    const timestamp = Date.parse('2026-12-02T12:00:00.000Z');
+
+    useAppStore.getState().markSynced(timestamp);
+
+    expect(useAppStore.getState().data.updatedAt).toBe(
+      '2026-12-02T12:00:00.000Z',
+    );
+  });
+
+  it('stamps imports so they win over older remote data', () => {
+    const raw = JSON.stringify({
+      ...INITIAL_DATA,
+      updatedAt: '2020-01-01T00:00:00.000Z',
+    });
+
+    useAppStore.getState().importData(raw);
+
+    expect(
+      Date.parse(useAppStore.getState().data.updatedAt),
+    ).toBeGreaterThan(Date.parse('2020-01-01T00:00:00.000Z'));
   });
 });
