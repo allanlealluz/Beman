@@ -33,7 +33,8 @@ públicas — não existe uma coleção de frases embutida no código.
 - **Hoje**: saudação, data, citação do dia, progresso da meta, streak, rotina do
   dia e lembrete gentil da próxima tarefa.
 - **Foco**: Pomodoro com foco, pausa curta e pausa longa; pausar, retomar,
-  encerrar ou concluir; tarefa vinculada; sessões do dia.
+  encerrar ou concluir; tarefa vinculada; resumo ao concluir com horários e
+  atalhos para pausa de 5 ou 15 min; sessões do dia.
 - **Rotina**: criar, editar, pausar e remover itens recorrentes por dia da
   semana, com horário e pomodoros estimados.
 - **Citações**: categorias (aleatória, Bíblia, estoicos, Nietzsche) e busca por
