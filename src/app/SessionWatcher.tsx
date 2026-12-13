@@ -1,29 +1,13 @@
 import { useEffect } from 'react';
-import { formatMode } from '../lib/format';
+import { formatMode, formatTime } from '../lib/format';
+import { notify } from '../lib/notifications';
 import { playChime } from '../lib/sound';
 import { formatClock, isExpired, remainingMs } from '../domain/timer';
-import { sessionDateKey } from '../domain/stats';
-import { todayKey } from '../domain/date';
 import { useToast } from '../components/Toast';
 import { useNow } from '../hooks/useNow';
 import { getActiveSession, useAppStore } from '../store/useAppStore';
 
 type WakeLockSentinelLike = { release: () => Promise<void> };
-
-function canNotify(): boolean {
-  return (
-    typeof Notification !== 'undefined' && Notification.permission === 'granted'
-  );
-}
-
-function notify(title: string, body: string): void {
-  if (!canNotify()) return;
-  try {
-    new Notification(title, { body, icon: './favicon.svg' });
-  } catch {
-    // Some browsers only allow notifications through a service worker.
-  }
-}
 
 function expiredAt(session: { startedAt: string; plannedSeconds: number; pausedSeconds: number }): number {
   return (
@@ -62,64 +46,48 @@ export function SessionWatcher() {
     const finishedIds = new Set(completeExpiredSessions(expiredNow));
     if (!finishedIds.size) return;
 
-    const finishedSessions = useAppStore
-      .getState()
-      .data.sessions.filter((session) => finishedIds.has(session.id));
-
-    const focusFinished = finishedSessions.filter(
-      (session) => session.mode === 'focus',
+    const state = useAppStore.getState();
+    const finishedSessions = state.data.sessions.filter((session) =>
+      finishedIds.has(session.id),
     );
-    const breakFinished = finishedSessions.filter(
-      (session) => session.mode !== 'focus',
-    );
+    const startedMode = state.lastFinished?.startedMode;
 
     if (finishedSessions.length === 1) {
       const [session] = finishedSessions;
+      const task = session.taskId
+        ? state.data.dailyTasks.find((item) => item.id === session.taskId)
+        : undefined;
       const title =
         session.mode === 'focus' ? 'Foco concluído' : 'Pausa concluída';
-      const nextHint =
-        session.mode === 'focus'
-          ? 'Faça uma pausa para respirar.'
-          : 'Quando estiver pronto, volte ao foco.';
-      pushToast(`${title}. ${nextHint}`, 'success');
-      notify(title, nextHint);
+      const ended = session.endedAt ? formatTime(session.endedAt) : '';
+      const detail = task ? ` · ${task.title}` : '';
+
+      let nextHint: string;
+      if (startedMode) {
+        nextHint = `${formatMode(startedMode)} iniciada automaticamente.`;
+      } else if (session.mode === 'focus') {
+        nextHint = 'Escolha uma pausa curta (5 min) ou longa (15 min).';
+      } else {
+        nextHint = 'Quando estiver pronto, volte ao foco.';
+      }
+
+      const message = `${title}${ended ? ` às ${ended}` : ''}${detail}. ${nextHint}`;
+      pushToast(message, 'success');
+      notify(title, `${task ? `${task.title}. ` : ''}${nextHint}`);
     } else {
-      pushToast(
-        `${finishedSessions.length} sessões concluídas em segundo plano.`,
-        'success',
-      );
+      const message = `${finishedSessions.length} sessões concluídas em segundo plano.`;
+      pushToast(message, 'success');
+      notify('Sessões concluídas', message);
     }
 
     if (justFinished && settings.sound) {
       playChime();
-    }
-
-    const state = useAppStore.getState();
-
-    if (focusFinished.length && settings.autoStartBreaks) {
-      const completedFocusToday = state.data.sessions.filter(
-        (session) =>
-          session.mode === 'focus' &&
-          session.status === 'completed' &&
-          sessionDateKey(session) === todayKey(),
-      ).length;
-
-      const useLongBreak =
-        settings.longBreakEvery > 0 &&
-        completedFocusToday % settings.longBreakEvery === 0;
-
-      state.startSession(useLongBreak ? 'long_break' : 'short_break');
-    } else if (breakFinished.length && settings.autoStartFocus) {
-      state.startSession('focus');
     }
   }, [
     activeId,
     now,
     completeExpiredSessions,
     pushToast,
-    settings.autoStartBreaks,
-    settings.autoStartFocus,
-    settings.longBreakEvery,
     settings.sound,
   ]);
 

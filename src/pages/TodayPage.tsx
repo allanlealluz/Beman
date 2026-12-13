@@ -26,6 +26,7 @@ import { sortDailyTasks } from '../domain/tasks';
 import type { DailyTask } from '../domain/types';
 import { useNow } from '../hooks/useNow';
 import { formatDuration } from '../lib/format';
+import { requestNotificationPermission } from '../lib/notifications';
 import { primeAudio } from '../lib/sound';
 import {
   getActiveSession,
@@ -84,6 +85,7 @@ export function TodayPage() {
       return;
     }
     primeAudio();
+    void requestNotificationPermission();
     startSession('focus', task.id);
     navigate('/focus');
   };
@@ -94,6 +96,7 @@ export function TodayPage() {
       return;
     }
     primeAudio();
+    void requestNotificationPermission();
     startSession('focus');
     navigate('/focus');
   };

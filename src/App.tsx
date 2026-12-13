@@ -16,9 +16,6 @@ import { useQuoteStore } from './store/useQuoteStore';
 
 function AppBootstrap() {
   const ensureTasksForDate = useAppStore((state) => state.ensureTasksForDate);
-  const completeExpiredSessions = useAppStore(
-    (state) => state.completeExpiredSessions,
-  );
   const loadQuote = useQuoteStore((state) => state.loadQuote);
   const initCloud = useCloudStore((state) => state.init);
 
@@ -27,17 +24,15 @@ function AppBootstrap() {
   }, [initCloud]);
 
   useEffect(() => {
-    const sync = () => {
-      completeExpiredSessions();
-      ensureTasksForDate(todayKey());
-    };
-
-    sync();
+    ensureTasksForDate(todayKey());
     void loadQuote();
 
-    const id = window.setInterval(sync, 60_000);
+    const id = window.setInterval(
+      () => ensureTasksForDate(todayKey()),
+      60_000,
+    );
     return () => window.clearInterval(id);
-  }, [completeExpiredSessions, ensureTasksForDate, loadQuote]);
+  }, [ensureTasksForDate, loadQuote]);
 
   return null;
 }

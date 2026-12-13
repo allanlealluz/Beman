@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { todayKey } from '../domain/date';
+import { sessionDateKey } from '../domain/stats';
 import { buildTasksForDate } from '../domain/tasks';
 import { isExpired, plannedSecondsFor } from '../domain/timer';
 import {
@@ -23,8 +24,22 @@ export interface RoutineInput {
   estimatedPomodoros: number;
 }
 
+export interface FinishedSessionNotice {
+  sessionId: string;
+  /** Sessão iniciada automaticamente depois desta conclusão, se houver. */
+  startedMode?: SessionMode;
+}
+
+export interface FinishSessionResult {
+  sessionId: string;
+  startedMode?: SessionMode;
+}
+
 interface AppStore {
   data: AppData;
+  /** Última sessão concluída, usada para o resumo visível na tela de Foco. */
+  lastFinished: FinishedSessionNotice | null;
+  dismissLastFinished: () => void;
   ensureTasksForDate: (dateKey: string) => void;
   addRoutineItem: (input: RoutineInput) => void;
   updateRoutineItem: (id: string, patch: Partial<RoutineInput>) => void;
@@ -34,7 +49,9 @@ interface AppStore {
   startSession: (mode: SessionMode, taskId?: string) => void;
   pauseSession: () => void;
   resumeSession: () => void;
-  finishActiveSession: (status: 'completed' | 'abandoned') => void;
+  finishActiveSession: (
+    status: 'completed' | 'abandoned',
+  ) => FinishSessionResult | null;
   completeExpiredSessions: (now?: number) => string[];
   updateSettings: (patch: Partial<Settings>) => void;
   updateProfileName: (name: string) => void;
@@ -97,6 +114,43 @@ function incrementTaskPomodoro(tasks: DailyTask[], taskId?: string): DailyTask[]
       ? { ...task, pomodorosDone: task.pomodorosDone + 1 }
       : task,
   );
+}
+
+function createSession(
+  mode: SessionMode,
+  settings: Settings,
+  taskId?: string,
+): FocusSession {
+  return {
+    id: createId(),
+    taskId,
+    mode,
+    plannedSeconds: plannedSecondsFor(mode, settings),
+    startedAt: new Date().toISOString(),
+    pausedSeconds: 0,
+    status: 'running',
+  };
+}
+
+function completedFocusToday(sessions: FocusSession[]): number {
+  const today = todayKey();
+  return sessions.filter(
+    (session) =>
+      session.mode === 'focus' &&
+      session.status === 'completed' &&
+      sessionDateKey(session) === today,
+  ).length;
+}
+
+function nextBreakMode(
+  sessions: FocusSession[],
+  settings: Settings,
+): SessionMode {
+  const completed = completedFocusToday(sessions);
+  return settings.longBreakEvery > 0 &&
+    completed % settings.longBreakEvery === 0
+    ? 'long_break'
+    : 'short_break';
 }
 
 /** Carimba a alteração para que a sincronização saiba qual lado é mais novo. */
@@ -168,6 +222,9 @@ export const useAppStore = create<AppStore>()(
   persist(
     (set, get) => ({
       data: INITIAL_DATA,
+      lastFinished: null,
+
+      dismissLastFinished: () => set({ lastFinished: null }),
 
       ensureTasksForDate: (dateKey) => {
         const { data } = get();
@@ -288,21 +345,14 @@ export const useAppStore = create<AppStore>()(
         const { data } = get();
         if (getActiveSession(data.sessions)) return;
 
-        const session: FocusSession = {
-          id: createId(),
-          taskId,
-          mode,
-          plannedSeconds: plannedSecondsFor(mode, data.settings),
-          startedAt: new Date().toISOString(),
-          pausedSeconds: 0,
-          status: 'running',
-        };
+        const session = createSession(mode, data.settings, taskId);
 
         set((state) => ({
           data: touch({
             ...state.data,
             sessions: [...state.data.sessions, session],
           }),
+          lastFinished: null,
         }));
       },
 
@@ -350,21 +400,44 @@ export const useAppStore = create<AppStore>()(
       finishActiveSession: (status) => {
         const { data } = get();
         const active = getActiveSession(data.sessions);
-        if (!active) return;
+        if (!active) return null;
 
         const finished = finishSession(active, status, new Date());
+        let sessions = data.sessions.map((session) =>
+          session.id === active.id ? finished : session,
+        );
+        let dailyTasks = data.dailyTasks;
+
+        if (status === 'completed' && active.mode === 'focus') {
+          dailyTasks = incrementTaskPomodoro(dailyTasks, active.taskId);
+        }
+
+        let startedMode: SessionMode | undefined;
+
+        if (status === 'completed') {
+          if (active.mode === 'focus' && data.settings.autoStartBreaks) {
+            startedMode = nextBreakMode(sessions, data.settings);
+          } else if (
+            active.mode !== 'focus' &&
+            data.settings.autoStartFocus
+          ) {
+            startedMode = 'focus';
+          }
+        }
+
+        if (startedMode) {
+          sessions = [
+            ...sessions,
+            createSession(startedMode, data.settings, active.taskId),
+          ];
+        }
+
         set((state) => ({
-          data: touch({
-            ...state.data,
-            sessions: state.data.sessions.map((session) =>
-              session.id === active.id ? finished : session,
-            ),
-            dailyTasks:
-              status === 'completed' && active.mode === 'focus'
-                ? incrementTaskPomodoro(state.data.dailyTasks, active.taskId)
-                : state.data.dailyTasks,
-          }),
+          data: touch({ ...state.data, sessions, dailyTasks }),
+          lastFinished: { sessionId: active.id, startedMode },
         }));
+
+        return { sessionId: active.id, startedMode };
       },
 
       completeExpiredSessions: (now = Date.now()) => {
@@ -376,9 +449,9 @@ export const useAppStore = create<AppStore>()(
         if (!expired.length) return [];
 
         const expiredIds = new Set(expired.map((session) => session.id));
-        let tasks = data.dailyTasks;
+        let dailyTasks = data.dailyTasks;
 
-        const sessions = data.sessions.map((session) => {
+        let sessions = data.sessions.map((session) => {
           if (!expiredIds.has(session.id)) return session;
           const finished = finishSession(
             session,
@@ -386,13 +459,50 @@ export const useAppStore = create<AppStore>()(
             expiredEndDate(session),
           );
           if (session.mode === 'focus') {
-            tasks = incrementTaskPomodoro(tasks, session.taskId);
+            dailyTasks = incrementTaskPomodoro(dailyTasks, session.taskId);
           }
           return finished;
         });
 
+        const latest = expired.reduce((mostRecent, session) =>
+          expiredEndDate(session).getTime() >
+          expiredEndDate(mostRecent).getTime()
+            ? session
+            : mostRecent,
+        );
+        const justFinished =
+          now - expiredEndDate(latest).getTime() < 60_000;
+
+        let startedMode: SessionMode | undefined;
+
+        if (justFinished) {
+          if (latest.mode === 'focus' && data.settings.autoStartBreaks) {
+            startedMode = nextBreakMode(sessions, data.settings);
+          } else if (
+            latest.mode !== 'focus' &&
+            data.settings.autoStartFocus
+          ) {
+            startedMode = 'focus';
+          }
+        }
+
+        if (startedMode) {
+          sessions = [
+            ...sessions,
+            createSession(startedMode, data.settings, latest.taskId),
+          ];
+        }
+
         set((state) => ({
-          data: touch({ ...state.data, sessions, dailyTasks: tasks }),
+          data: touch({ ...state.data, sessions, dailyTasks }),
+          ...(justFinished
+            ? {
+                lastFinished: {
+                  sessionId: latest.id,
+                  startedMode,
+                },
+              }
+            : {}),
         }));
 
         return expired.map((session) => session.id);
@@ -470,16 +580,22 @@ export const useAppStore = create<AppStore>()(
         }
 
         const data = normalizeAppData(parsed);
-        set({ data });
+        set({ data, lastFinished: null });
       },
 
       resetData: () => {
         const { profile } = get().data;
-        set({ data: touch({ ...INITIAL_DATA, profile }) });
+        set({
+          data: touch({ ...INITIAL_DATA, profile }),
+          lastFinished: null,
+        });
       },
 
       replaceData: (raw) => {
-        set({ data: normalizeAppData(raw, { keepTimestamp: true }) });
+        set({
+          data: normalizeAppData(raw, { keepTimestamp: true }),
+          lastFinished: null,
+        });
       },
 
       markSynced: (timestamp) => {

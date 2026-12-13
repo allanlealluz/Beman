@@ -9,7 +9,10 @@ import {
 import { useAppStore } from './useAppStore';
 
 function resetStore(): void {
-  useAppStore.setState({ data: structuredClone(INITIAL_DATA) as AppData });
+  useAppStore.setState({
+    data: structuredClone(INITIAL_DATA) as AppData,
+    lastFinished: null,
+  });
 }
 
 function task(overrides: Partial<DailyTask> = {}): DailyTask {
@@ -121,6 +124,131 @@ describe('useAppStore sessions', () => {
     expect(data.sessions[0].status).toBe('completed');
     expect(data.sessions[0].actualSeconds).toBeGreaterThanOrEqual(0);
     expect(data.dailyTasks[0].pomodorosDone).toBe(1);
+  });
+
+  it('keeps a visible notice of the last finished session', () => {
+    useAppStore.getState().startSession('focus');
+    const result = useAppStore.getState().finishActiveSession('completed');
+
+    expect(result).not.toBeNull();
+    expect(useAppStore.getState().lastFinished).toEqual({
+      sessionId: result?.sessionId,
+      startedMode: undefined,
+    });
+
+    useAppStore.getState().dismissLastFinished();
+    expect(useAppStore.getState().lastFinished).toBeNull();
+  });
+
+  it('clears the notice when a new session starts', () => {
+    useAppStore.getState().startSession('focus');
+    useAppStore.getState().finishActiveSession('completed');
+    expect(useAppStore.getState().lastFinished).not.toBeNull();
+
+    useAppStore.getState().startSession('short_break');
+    expect(useAppStore.getState().lastFinished).toBeNull();
+  });
+
+  it('auto-starts a short break after a completed focus when enabled', () => {
+    useAppStore.setState({
+      data: {
+        ...useAppStore.getState().data,
+        dailyTasks: [task()],
+        settings: {
+          ...useAppStore.getState().data.settings,
+          autoStartBreaks: true,
+        },
+      },
+    });
+
+    useAppStore.getState().startSession('focus', 'task-1');
+    const result = useAppStore.getState().finishActiveSession('completed');
+
+    expect(result?.startedMode).toBe('short_break');
+    const data = useAppStore.getState().data;
+    expect(data.sessions).toHaveLength(2);
+    expect(data.sessions[1].mode).toBe('short_break');
+    expect(data.sessions[1].status).toBe('running');
+    expect(data.sessions[1].taskId).toBe('task-1');
+    expect(useAppStore.getState().lastFinished?.startedMode).toBe('short_break');
+  });
+
+  it('uses a long break on the configured interval', () => {
+    const now = new Date().toISOString();
+    const previous: FocusSession = {
+      id: 'done-1',
+      mode: 'focus',
+      plannedSeconds: 1500,
+      startedAt: now,
+      endedAt: now,
+      pausedSeconds: 0,
+      actualSeconds: 1500,
+      status: 'completed',
+    };
+
+    useAppStore.setState({
+      data: {
+        ...useAppStore.getState().data,
+        settings: {
+          ...useAppStore.getState().data.settings,
+          autoStartBreaks: true,
+          longBreakEvery: 2,
+        },
+        sessions: [previous],
+      },
+    });
+
+    useAppStore.getState().startSession('focus');
+    const result = useAppStore.getState().finishActiveSession('completed');
+
+    expect(result?.startedMode).toBe('long_break');
+  });
+
+  it('auto-starts a break when an expiry is caught right away', () => {
+    const now = Date.now();
+    useAppStore.setState({
+      data: {
+        ...useAppStore.getState().data,
+        settings: {
+          ...useAppStore.getState().data.settings,
+          autoStartBreaks: true,
+        },
+        sessions: [
+          runningSession({
+            plannedSeconds: 60,
+            startedAt: new Date(now - 61_000).toISOString(),
+          }),
+        ],
+      },
+    });
+
+    const finished = useAppStore.getState().completeExpiredSessions(now);
+
+    expect(finished).toEqual(['session-1']);
+    const data = useAppStore.getState().data;
+    expect(data.sessions).toHaveLength(2);
+    expect(data.sessions[1].mode).toBe('short_break');
+    expect(useAppStore.getState().lastFinished?.startedMode).toBe('short_break');
+  });
+
+  it('does not auto-start a break for a session that expired long ago', () => {
+    useAppStore.setState({
+      data: {
+        ...useAppStore.getState().data,
+        settings: {
+          ...useAppStore.getState().data.settings,
+          autoStartBreaks: true,
+        },
+        sessions: [runningSession()],
+      },
+    });
+
+    useAppStore.getState().completeExpiredSessions(Date.now());
+
+    const data = useAppStore.getState().data;
+    expect(data.sessions).toHaveLength(1);
+    expect(data.sessions[0].status).toBe('completed');
+    expect(useAppStore.getState().lastFinished).toBeNull();
   });
 
   it('completes expired sessions in the background', () => {

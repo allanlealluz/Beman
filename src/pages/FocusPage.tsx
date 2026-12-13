@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  CheckCheck,
+  CheckCircle2,
   Coffee,
+  ListChecks,
   Pause,
   Play,
   Square,
   Timer as TimerIcon,
-  CheckCheck,
-  ListChecks,
+  X,
 } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState';
 import { ProgressRing } from '../components/ProgressRing';
@@ -19,9 +21,16 @@ import {
   plannedSecondsFor,
   remainingMs,
 } from '../domain/timer';
-import type { FocusSession, SessionMode } from '../domain/types';
+import type { SessionMode } from '../domain/types';
 import { useNow } from '../hooks/useNow';
-import { formatDuration, formatMode } from '../lib/format';
+import {
+  formatDuration,
+  formatMode,
+  formatSessionInterval,
+  formatTaskProgress,
+  formatTime,
+} from '../lib/format';
+import { requestNotificationPermission } from '../lib/notifications';
 import { primeAudio } from '../lib/sound';
 import {
   getActiveSession,
@@ -51,13 +60,6 @@ function startOfTodayMs(): number {
   return date.getTime();
 }
 
-function sessionTime(session: FocusSession): string {
-  return new Date(session.startedAt).toLocaleTimeString('pt-BR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
 export function FocusPage() {
   const now = useNow(1000);
   const data = useAppStore((state) => state.data);
@@ -66,6 +68,10 @@ export function FocusPage() {
   const resumeSession = useAppStore((state) => state.resumeSession);
   const finishActiveSession = useAppStore(
     (state) => state.finishActiveSession,
+  );
+  const lastFinished = useAppStore((state) => state.lastFinished);
+  const dismissLastFinished = useAppStore(
+    (state) => state.dismissLastFinished,
   );
   const { pushToast } = useToast();
 
@@ -100,20 +106,47 @@ export function FocusPage() {
   const activeTask = active?.taskId
     ? data.dailyTasks.find((task) => task.id === active.taskId)
     : undefined;
+  const visibleActiveTask =
+    active?.mode === 'focus' ? activeTask : undefined;
+
+  const finishedSession = lastFinished
+    ? data.sessions.find((session) => session.id === lastFinished.sessionId)
+    : undefined;
+  const finishedTask = finishedSession?.taskId
+    ? data.dailyTasks.find((task) => task.id === finishedSession.taskId)
+    : undefined;
+  const showFinishedCard = Boolean(finishedSession) && !active;
+
+  const startNow = (nextMode: SessionMode, linkedTaskId?: string) => {
+    primeAudio();
+    if (nextMode === 'focus') {
+      void requestNotificationPermission();
+    }
+    startSession(nextMode, linkedTaskId);
+  };
 
   const handleStart = () => {
     if (active) return;
-    primeAudio();
-    startSession(mode, taskId || undefined);
+    startNow(mode, taskId || undefined);
   };
 
   const handleFinish = (status: 'completed' | 'abandoned') => {
-    finishActiveSession(status);
+    const result = finishActiveSession(status);
+    if (!result) return;
+
+    if (status === 'abandoned') {
+      pushToast(
+        'Sessão encerrada. O tempo focado foi registrado.',
+        'info',
+      );
+      return;
+    }
+
     pushToast(
-      status === 'completed'
-        ? 'Sessão concluída e registrada no histórico.'
-        : 'Sessão encerrada. O tempo focado foi registrado.',
-      status === 'completed' ? 'success' : 'info',
+      result.startedMode
+        ? `Sessão concluída. ${formatMode(result.startedMode)} iniciada.`
+        : 'Sessão concluída e registrada no histórico.',
+      'success',
     );
   };
 
@@ -125,9 +158,19 @@ export function FocusPage() {
   const elapsedSeconds = active
     ? Math.round((active.plannedSeconds * 1000 - remaining) / 1000)
     : 0;
+  const expectedEnd = active
+    ? formatTime(new Date(now + remaining).toISOString())
+    : '';
 
   const activeMeta = active ? MODE_META[active.mode] : MODE_META[mode];
   const ActiveIcon = activeMeta.icon;
+  const finishedTitle = finishedSession
+    ? finishedSession.status === 'abandoned'
+      ? 'Sessão encerrada'
+      : finishedSession.mode === 'focus'
+        ? 'Foco concluído'
+        : 'Pausa concluída'
+    : '';
 
   return (
     <div className="page">
@@ -145,6 +188,96 @@ export function FocusPage() {
 
       <div className="focus-layout">
         <div className="focus-main">
+          {showFinishedCard && finishedSession ? (
+            <section className="panel focus-complete" aria-live="polite">
+              <div className="focus-complete-head">
+                <div>
+                  <p className="eyebrow">
+                    <CheckCircle2 size={15} aria-hidden />
+                    {finishedTitle}
+                  </p>
+                  <h2>
+                    {finishedSession.mode === 'focus'
+                      ? (finishedTask?.title ?? 'Foco')
+                      : formatMode(finishedSession.mode)}
+                  </h2>
+                  <p className="focus-complete-meta">
+                    {formatSessionInterval(finishedSession)} ·{' '}
+                    {formatDuration(
+                      finishedSession.actualSeconds ??
+                        finishedSession.plannedSeconds,
+                    )}
+                    {finishedSession.mode === 'focus' && finishedTask
+                      ? ` · ${formatTaskProgress(finishedTask)}`
+                      : ''}
+                  </p>
+                  {finishedSession.status === 'abandoned' ? (
+                    <p className="panel-hint">
+                      Encerrada antes do fim; o tempo focado foi registrado.
+                    </p>
+                  ) : null}
+                  {finishedSession.mode !== 'focus' && finishedTask ? (
+                    <p className="panel-hint">
+                      De volta a {finishedTask.title} ·{' '}
+                      {formatTaskProgress(finishedTask)}
+                    </p>
+                  ) : null}
+                </div>
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={dismissLastFinished}
+                  aria-label="Dispensar resumo da sessão"
+                  title="Dispensar"
+                >
+                  <X size={16} aria-hidden />
+                </button>
+              </div>
+
+              <div className="focus-complete-actions">
+                {finishedSession.mode === 'focus' &&
+                finishedSession.status === 'completed' ? (
+                  <>
+                    <button
+                      type="button"
+                      className="button button-primary"
+                      onClick={() =>
+                        startNow('short_break', finishedSession.taskId)
+                      }
+                    >
+                      <Coffee size={16} aria-hidden />
+                      Pausa curta · {data.settings.shortBreakMinutes} min
+                    </button>
+                    <button
+                      type="button"
+                      className="button button-ghost"
+                      onClick={() =>
+                        startNow('long_break', finishedSession.taskId)
+                      }
+                    >
+                      <Coffee size={16} aria-hidden />
+                      Pausa longa · {data.settings.longBreakMinutes} min
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="button button-primary"
+                    onClick={() =>
+                      startNow('focus', finishedSession.taskId)
+                    }
+                  >
+                    <Play size={16} aria-hidden />
+                    {finishedSession.mode === 'focus'
+                      ? 'Começar outro foco'
+                      : 'Voltar ao foco'}{' '}
+                    · {data.settings.focusMinutes} min
+                  </button>
+                )}
+              </div>
+            </section>
+          ) : null}
+
           {active ? (
             <section className={`panel focus-stage ${active.status === 'paused' ? 'is-paused' : ''}`}>
               <div className="focus-stage-head">
@@ -171,14 +304,21 @@ export function FocusPage() {
               </ProgressRing>
 
               <div className="focus-task-info">
-                {activeTask ? (
+                {visibleActiveTask ? (
                   <>
                     <span className="field-label">Tarefa vinculada</span>
-                    <h2>{activeTask.title}</h2>
+                    <h2>{visibleActiveTask.title}</h2>
+                    <span className="focus-task-progress">
+                      {formatTaskProgress(visibleActiveTask)}
+                    </span>
                   </>
                 ) : (
                   <h2>{activeMeta.hint}</h2>
                 )}
+                <p className="focus-meta-line">
+                  Início {formatTime(active.startedAt)} · término previsto{' '}
+                  {expectedEnd}
+                </p>
                 <p className="focus-meta-line">
                   {formatDuration(elapsedSeconds)} decorridos
                   {active.pausedSeconds > 0
@@ -273,7 +413,7 @@ export function FocusPage() {
                   <option value="">Sem tarefa vinculada</option>
                   {pendingTasks.map((task) => (
                     <option key={task.id} value={task.id}>
-                      {task.title}
+                      {task.title} · {formatTaskProgress(task)}
                     </option>
                   ))}
                 </select>
@@ -348,13 +488,18 @@ export function FocusPage() {
                       </span>
                       <div className="session-copy">
                         <span className="session-title">
-                          {task?.title ?? formatMode(session.mode)}
+                          {session.mode === 'focus' && task
+                            ? task.title
+                            : formatMode(session.mode)}
                         </span>
                         <span className="session-sub">
-                          {sessionTime(session)} ·{' '}
+                          {formatSessionInterval(session)} ·{' '}
                           {formatDuration(
                             session.actualSeconds ?? session.plannedSeconds,
                           )}
+                          {session.mode === 'focus' && task
+                            ? ` · ${formatTaskProgress(task)}`
+                            : ''}
                           {session.status === 'abandoned' ? ' · encerrada' : ''}
                         </span>
                       </div>
@@ -373,8 +518,8 @@ export function FocusPage() {
                 não perde a sessão.
               </li>
               <li>
-                Ao final, o app registra a sessão e soma um pomodoro na tarefa
-                vinculada.
+                Ao final, o app registra a sessão, soma um pomodoro na tarefa e
+                mostra um resumo com atalhos para a pausa curta ou longa.
               </li>
               <li>
                 Pausas longas entram a cada{' '}

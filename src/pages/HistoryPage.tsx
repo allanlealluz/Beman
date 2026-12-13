@@ -25,6 +25,8 @@ import {
   formatDuration,
   formatMode,
   formatSessionStatus,
+  formatTaskProgress,
+  formatTime,
 } from '../lib/format';
 import { useAppStore } from '../store/useAppStore';
 
@@ -197,11 +199,19 @@ export function HistoryPage() {
                   </span>
                   <div className="history-copy">
                     <span className="history-title">
-                      {task?.title ?? formatMode(session.mode)}
+                      {session.mode === 'focus' && task
+                        ? task.title
+                        : formatMode(session.mode)}
                     </span>
                     <span className="history-sub">
-                      {formatDateTime(session.startedAt)} ·{' '}
-                      {formatMode(session.mode)}
+                      {formatDateTime(session.startedAt)}
+                      {session.endedAt
+                        ? ` → ${formatTime(session.endedAt)}`
+                        : ''}{' '}
+                      · {formatMode(session.mode)}
+                      {session.mode === 'focus' && task
+                        ? ` · ${formatTaskProgress(task)}`
+                        : ''}
                     </span>
                   </div>
                   <div className="history-numbers">

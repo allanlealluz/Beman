@@ -12,6 +12,11 @@ import { Toggle } from '../components/Toggle';
 import { useToast } from '../components/Toast';
 import { CloudAccount } from '../components/CloudAccount';
 import { clamp } from '../lib/format';
+import {
+  notificationPermissionState,
+  requestNotificationPermission,
+  type NotificationPermissionState,
+} from '../lib/notifications';
 import { useAppStore } from '../store/useAppStore';
 
 function NumberField({
@@ -46,12 +51,7 @@ function NumberField({
   );
 }
 
-type PermissionState = NotificationPermission | 'unsupported';
-
-function currentPermission(): PermissionState {
-  if (typeof Notification === 'undefined') return 'unsupported';
-  return Notification.permission;
-}
+type PermissionState = NotificationPermissionState;
 
 export function SettingsPage() {
   const data = useAppStore((state) => state.data);
@@ -64,7 +64,9 @@ export function SettingsPage() {
   const { pushToast } = useToast();
 
   const [name, setName] = useState(data.profile.name);
-  const [permission, setPermission] = useState<PermissionState>(currentPermission);
+  const [permission, setPermission] = useState<PermissionState>(
+    notificationPermissionState,
+  );
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -102,19 +104,17 @@ export function SettingsPage() {
       return;
     }
 
-    try {
-      const result = await Notification.requestPermission();
-      setPermission(result);
-      if (result === 'granted') {
-        pushToast(
-          'Notificações permitidas. Elas funcionam enquanto o app estiver aberto.',
-          'success',
-        );
-      } else {
-        pushToast('Permissão de notificação não concedida.', 'info');
-      }
-    } catch {
-      pushToast('O navegador não permitiu ativar as notificações.', 'error');
+    const result = await requestNotificationPermission();
+    setPermission(result);
+    if (result === 'granted') {
+      pushToast(
+        'Notificações permitidas. Elas funcionam enquanto o app estiver aberto.',
+        'success',
+      );
+    } else if (result === 'unsupported') {
+      pushToast('Seu navegador não suporta notificações.', 'info');
+    } else {
+      pushToast('Permissão de notificação não concedida.', 'info');
     }
   };
 

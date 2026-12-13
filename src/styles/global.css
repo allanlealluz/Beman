@@ -1374,6 +1374,55 @@ input[type='number'] {
   gap: 8px;
 }
 
+.focus-task-progress {
+  color: var(--accent-strong);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-complete {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-color: rgba(150, 199, 162, 0.34);
+  background:
+    linear-gradient(170deg, rgba(150, 199, 162, 0.1), rgba(150, 199, 162, 0)),
+    var(--surface);
+}
+
+.focus-complete .eyebrow {
+  color: var(--success);
+}
+
+.focus-complete-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.focus-complete h2 {
+  margin-top: 4px;
+  font-size: 1.5rem;
+}
+
+.focus-complete-meta {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-complete .panel-hint {
+  margin-top: 6px;
+}
+
+.focus-complete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .focus-setup {
   display: flex;
   flex-direction: column;
