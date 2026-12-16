@@ -119,6 +119,90 @@ test('mostra o resumo ao terminar o foco e oferece pausas', async ({ page }) => 
   await expect(page.locator('.mode-pill')).toContainText('Pausa curta');
 });
 
+test('gerencia tarefa com data, links e mostra recursos na rotina, hoje e foco', async ({
+  page,
+}) => {
+  await page.goto('/routine');
+  await expect(
+    page.getByRole('heading', { name: 'Tarefas com data' }),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Nova tarefa com data' }).click();
+
+  const now = new Date();
+  const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const editor = page.locator('.dated-editor');
+
+  await editor.getByLabel('Tarefa', { exact: true }).fill('Revisar SQL');
+  await editor.getByLabel('Data', { exact: true }).fill(dateKey);
+  await editor.getByLabel('Pomodoros estimados').fill('2');
+  await page.getByRole('button', { name: 'Adicionar link' }).click();
+  await page.getByLabel('Nome do link 1').fill('Roadmap.sh — Frontend');
+  await page.getByLabel('URL do link 1').fill('roadmap.sh/frontend');
+  await editor.getByRole('button', { name: 'Adicionar tarefa com data' }).click();
+
+  await expect(page.getByText('Tarefa com data adicionada.')).toBeVisible();
+
+  const panel = page.locator('.dated-panel');
+  await expect(
+    panel.getByRole('heading', { name: 'Revisar SQL' }),
+  ).toBeVisible();
+  const roadmap = panel.getByRole('link', { name: 'Roadmap.sh — Frontend' });
+  await expect(roadmap).toHaveAttribute(
+    'href',
+    'https://roadmap.sh/frontend',
+  );
+  await expect(roadmap).toHaveAttribute('target', '_blank');
+  await expect(roadmap).toHaveAttribute('rel', 'noopener noreferrer');
+
+  // Edição: valida link inválido, troca o título e adiciona outro link.
+  await panel.getByRole('button', { name: 'Editar tarefa Revisar SQL' }).click();
+  await editor.getByLabel('Tarefa', { exact: true }).fill('Revisar SQL JOIN');
+  await page.getByRole('button', { name: 'Adicionar link' }).click();
+  await page.getByLabel('Nome do link 2').fill('Perigo');
+  await page.getByLabel('URL do link 2').fill('javascript:alert(1)');
+  await editor.getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(editor.locator('.form-error')).toContainText(
+    'http:// ou https://',
+  );
+
+  await page.getByRole('button', { name: 'Remover link 2' }).click();
+  await page.getByRole('button', { name: 'Adicionar link' }).click();
+  await page.getByLabel('Nome do link 2').fill('SQLBolt');
+  await page.getByLabel('URL do link 2').fill('https://sqlbolt.com');
+  await editor.getByRole('button', { name: 'Salvar alterações' }).click();
+
+  await expect(page.getByText('Tarefa com data atualizada.')).toBeVisible();
+  await expect(
+    panel.getByRole('heading', { name: 'Revisar SQL JOIN' }),
+  ).toBeVisible();
+  await expect(panel.getByRole('link', { name: 'SQLBolt' })).toBeVisible();
+
+  // Hoje mostra a tarefa e os links da tarefa com data.
+  await page
+    .locator('.sidebar-nav')
+    .getByRole('link', { name: 'Hoje', exact: true })
+    .click();
+  const todayPanel = page.locator('.tasks-panel');
+  await expect(
+    todayPanel.getByRole('heading', { name: 'Revisar SQL JOIN' }),
+  ).toBeVisible();
+  await expect(
+    todayPanel.getByRole('link', { name: 'Roadmap.sh — Frontend' }),
+  ).toBeVisible();
+
+  // Durante o foco, os recursos ficam visíveis e abrem em nova aba.
+  await todayPanel
+    .getByRole('button', { name: 'Iniciar foco em Revisar SQL JOIN' })
+    .click();
+  await expect(page.getByText('Em andamento', { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole('group', { name: 'Recursos desta tarefa' })
+      .getByRole('link', { name: 'SQLBolt' }),
+  ).toBeVisible();
+});
+
 test('abre rotas diretas sem hash (deep links)', async ({ page }) => {
   await page.goto('/settings');
   await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible();

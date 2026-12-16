@@ -32,6 +32,9 @@ export function buildTasksForDate(
       pomodorosDone: 0,
       estimatedPomodoros: item.estimatedPomodoros,
       scheduledTime: item.scheduledTime,
+      links: item.links?.length
+        ? item.links.map((link) => ({ ...link }))
+        : undefined,
     });
   }
 

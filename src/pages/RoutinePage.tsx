@@ -9,9 +9,17 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { DatedTasksPanel } from '../components/DatedTasksPanel';
 import { EmptyState } from '../components/EmptyState';
+import { LinkEditor } from '../components/LinkEditor';
+import { ResourceLinks } from '../components/ResourceLinks';
 import { useToast } from '../components/Toast';
 import { todayKey, WEEKDAY_LABELS } from '../domain/date';
+import {
+  linksToDrafts,
+  parseLinkDrafts,
+  type LinkDraft,
+} from '../domain/links';
 import type { RoutineItem } from '../domain/types';
 import { formatWeekdays } from '../lib/format';
 import { useAppStore } from '../store/useAppStore';
@@ -22,6 +30,7 @@ interface FormState {
   weekdays: number[];
   scheduledTime: string;
   estimatedPomodoros: number;
+  links: LinkDraft[];
 }
 
 const DEFAULT_FORM: FormState = {
@@ -30,6 +39,7 @@ const DEFAULT_FORM: FormState = {
   weekdays: [1, 2, 3, 4, 5],
   scheduledTime: '',
   estimatedPomodoros: 1,
+  links: [],
 };
 
 interface EditorState {
@@ -63,7 +73,10 @@ export function RoutinePage() {
 
   const openNew = () => {
     setFormError(null);
-    setEditor({ id: null, form: { ...DEFAULT_FORM, weekdays: [1, 2, 3, 4, 5] } });
+    setEditor({
+      id: null,
+      form: { ...DEFAULT_FORM, weekdays: [1, 2, 3, 4, 5], links: [] },
+    });
   };
 
   const openEdit = (item: RoutineItem) => {
@@ -76,6 +89,7 @@ export function RoutinePage() {
         weekdays: item.weekdays,
         scheduledTime: item.scheduledTime ?? '',
         estimatedPomodoros: item.estimatedPomodoros,
+        links: linksToDrafts(item.links),
       },
     });
   };
@@ -107,12 +121,19 @@ export function RoutinePage() {
       return;
     }
 
+    const parsedLinks = parseLinkDrafts(editor.form.links);
+    if (parsedLinks.errors.length > 0) {
+      setFormError(parsedLinks.errors.join(' '));
+      return;
+    }
+
     const input = {
       title,
       notes: editor.form.notes,
       weekdays: editor.form.weekdays,
       scheduledTime: editor.form.scheduledTime,
       estimatedPomodoros: editor.form.estimatedPomodoros,
+      links: parsedLinks.links,
     };
 
     if (editor.id) {
@@ -148,9 +169,11 @@ export function RoutinePage() {
         </p>
         <h1>Rotina</h1>
         <p className="page-subtitle">
-          Itens recorrentes geram tarefas automaticamente quando você abre o app.
+          Itens recorrentes geram tarefas automaticamente quando você abre o
+          app. Tarefas com data — como cronogramas — ficam no painel abaixo e
+          podem ser editadas por aqui.
           {data.routineItems.length
-            ? ` ${activeCount} de ${data.routineItems.length} ativos.`
+            ? ` ${activeCount} de ${data.routineItems.length} itens recorrentes ativos.`
             : ''}
         </p>
       </header>
@@ -265,6 +288,11 @@ export function RoutinePage() {
                 }
               />
             </label>
+
+            <LinkEditor
+              links={editor.form.links}
+              onChange={(links) => updateForm({ links })}
+            />
           </div>
 
           {formError ? <p className="form-error">{formError}</p> : null}
@@ -283,6 +311,8 @@ export function RoutinePage() {
           </div>
         </form>
       ) : null}
+
+      <DatedTasksPanel />
 
       {items.length === 0 && !editor ? (
         <section className="panel">
@@ -335,6 +365,8 @@ export function RoutinePage() {
                   {item.estimatedPomodoros === 1 ? '' : 's'}
                 </span>
               </div>
+
+              <ResourceLinks links={item.links} />
 
               <div className="routine-actions">
                 <button

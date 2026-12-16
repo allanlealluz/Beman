@@ -14,6 +14,7 @@ import {
 import { EmptyState } from '../components/EmptyState';
 import { ProgressRing } from '../components/ProgressRing';
 import { QuoteCard } from '../components/QuoteCard';
+import { ResourceLinks } from '../components/ResourceLinks';
 import { useToast } from '../components/Toast';
 import { todayKey } from '../domain/date';
 import {
@@ -88,6 +89,10 @@ export function FocusPage() {
       ),
     [data.dailyTasks, dateKey],
   );
+
+  const selectedTask = taskId
+    ? data.dailyTasks.find((task) => task.id === taskId)
+    : undefined;
 
   const todaySessions = useMemo(() => {
     const startMs = startOfTodayMs();
@@ -222,6 +227,17 @@ export function FocusPage() {
                       {formatTaskProgress(finishedTask)}
                     </p>
                   ) : null}
+                  {finishedTask?.links?.length ? (
+                    <div className="focus-complete-resources">
+                      <ResourceLinks
+                        links={finishedTask.links}
+                        label="Recursos desta tarefa"
+                      />
+                      <span className="focus-meta-line">
+                        Abrem em nova aba; o timer continua.
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
                 <button
                   type="button"
@@ -311,6 +327,17 @@ export function FocusPage() {
                     <span className="focus-task-progress">
                       {formatTaskProgress(visibleActiveTask)}
                     </span>
+                    {visibleActiveTask.links?.length ? (
+                      <>
+                        <ResourceLinks
+                          links={visibleActiveTask.links}
+                          label="Recursos desta tarefa"
+                        />
+                        <span className="focus-meta-line">
+                          Abrem em nova aba; o timer continua.
+                        </span>
+                      </>
+                    ) : null}
                   </>
                 ) : (
                   <h2>{activeMeta.hint}</h2>
@@ -418,6 +445,18 @@ export function FocusPage() {
                   ))}
                 </select>
               </label>
+
+              {selectedTask?.links?.length ? (
+                <div className="focus-setup-links">
+                  <span className="field-label">
+                    Recursos da tarefa selecionada
+                  </span>
+                  <ResourceLinks links={selectedTask.links} />
+                  <p className="panel-hint">
+                    Abrem em nova aba; o timer continua.
+                  </p>
+                </div>
+              ) : null}
 
               {pendingTasks.length === 0 ? (
                 <p className="panel-hint">

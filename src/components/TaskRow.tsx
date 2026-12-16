@@ -1,11 +1,21 @@
-import { Check, CircleSlash, Play, RotateCcw } from 'lucide-react';
+import {
+  Check,
+  CircleSlash,
+  Pencil,
+  Play,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
 import type { DailyTask } from '../domain/types';
+import { ResourceLinks } from './ResourceLinks';
 
 interface TaskRowProps {
   task: DailyTask;
   onStart: (task: DailyTask) => void;
   onSetStatus: (taskId: string, status: DailyTask['status']) => void;
   startDisabled?: boolean;
+  onEdit?: (task: DailyTask) => void;
+  onDelete?: (task: DailyTask) => void;
 }
 
 export function TaskRow({
@@ -13,6 +23,8 @@ export function TaskRow({
   onStart,
   onSetStatus,
   startDisabled = false,
+  onEdit,
+  onDelete,
 }: TaskRowProps) {
   const done = task.status === 'done';
   const skipped = task.status === 'skipped';
@@ -59,6 +71,8 @@ export function TaskRow({
             <span className="task-badge task-badge-skipped">Pulada</span>
           ) : null}
         </div>
+
+        <ResourceLinks links={task.links} />
       </div>
 
       <div className="task-actions">
@@ -81,6 +95,28 @@ export function TaskRow({
         >
           {skipped ? <RotateCcw size={16} aria-hidden /> : <CircleSlash size={16} aria-hidden />}
         </button>
+        {onEdit ? (
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => onEdit(task)}
+            aria-label={`Editar tarefa ${task.title}`}
+            title="Editar tarefa"
+          >
+            <Pencil size={15} aria-hidden />
+          </button>
+        ) : null}
+        {onDelete ? (
+          <button
+            type="button"
+            className="icon-button icon-button-danger"
+            onClick={() => onDelete(task)}
+            aria-label={`Excluir tarefa ${task.title}`}
+            title="Excluir tarefa"
+          >
+            <Trash2 size={15} aria-hidden />
+          </button>
+        ) : null}
       </div>
     </article>
   );

@@ -68,6 +68,17 @@ describe('buildTasksForDate', () => {
     expect(created[0].estimatedPomodoros).toBe(3);
   });
 
+  it('copies resource links without sharing the same array or objects', () => {
+    const links = [
+      { id: 'link-1', label: 'SQLBolt', url: 'https://sqlbolt.com/' },
+    ];
+    const created = buildTasksForDate([item({ links })], [], MONDAY);
+
+    expect(created[0].links).toEqual(links);
+    expect(created[0].links).not.toBe(links);
+    expect(created[0].links?.[0]).not.toBe(links[0]);
+  });
+
   it('does not duplicate tasks already created for the day', () => {
     const existing = task({ routineItemId: 'routine-1' });
     const created = buildTasksForDate([item()], [existing], MONDAY);

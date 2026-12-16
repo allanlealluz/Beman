@@ -285,6 +285,184 @@ describe('useAppStore sessions', () => {
   });
 });
 
+describe('useAppStore routine links', () => {
+  it('stores normalized links on routine items and copies them to generated tasks', () => {
+    const date = todayKey();
+    useAppStore.getState().addRoutineItem({
+      title: 'Estudar SQL',
+      weekdays: [weekdayOf(date)],
+      estimatedPomodoros: 2,
+      links: [
+        { id: 'l1', label: 'SQLBolt', url: 'sqlbolt.com' },
+        { id: 'bad', label: 'Ruim', url: 'javascript:alert(1)' },
+      ],
+    });
+
+    const item = useAppStore.getState().data.routineItems[0];
+    expect(item.links).toEqual([
+      { id: 'l1', label: 'SQLBolt', url: 'https://sqlbolt.com/' },
+    ]);
+
+    useAppStore.getState().ensureTasksForDate(date);
+    const task = useAppStore.getState().data.dailyTasks[0];
+    expect(task.links).toEqual(item.links);
+    expect(task.links).not.toBe(item.links);
+    expect(task.links?.[0]).not.toBe(item.links?.[0]);
+  });
+
+  it('updates and clears links on routine items', () => {
+    useAppStore.getState().addRoutineItem({
+      title: 'Ler',
+      weekdays: [1],
+      estimatedPomodoros: 1,
+    });
+    const id = useAppStore.getState().data.routineItems[0].id;
+
+    useAppStore.getState().updateRoutineItem(id, {
+      links: [
+        { id: 'l1', label: 'Livro', url: 'https://exemplo.com/livro.pdf' },
+      ],
+    });
+    expect(useAppStore.getState().data.routineItems[0].links).toEqual([
+      { id: 'l1', label: 'Livro', url: 'https://exemplo.com/livro.pdf' },
+    ]);
+
+    useAppStore.getState().updateRoutineItem(id, { links: [] });
+    expect(useAppStore.getState().data.routineItems[0].links).toBeUndefined();
+  });
+});
+
+describe('useAppStore dated tasks', () => {
+  it('adds a dated task without routineItemId and normalizes links', () => {
+    const created = useAppStore.getState().addDatedTask({
+      date: '2026-12-14',
+      title: '  Revisar SQL JOIN  ',
+      scheduledTime: ' 08:00 ',
+      estimatedPomodoros: 3,
+      links: [{ id: 'l1', label: 'SQLBolt', url: 'https://sqlbolt.com' }],
+    });
+
+    expect(created.id).toBeTruthy();
+    expect(created.routineItemId).toBeUndefined();
+
+    const data = useAppStore.getState().data;
+    expect(data.dailyTasks).toHaveLength(1);
+    expect(data.dailyTasks[0]).toMatchObject({
+      id: created.id,
+      date: '2026-12-14',
+      title: 'Revisar SQL JOIN',
+      scheduledTime: '08:00',
+      status: 'pending',
+      pomodorosDone: 0,
+      estimatedPomodoros: 3,
+    });
+    expect(data.dailyTasks[0].links).toEqual([
+      { id: 'l1', label: 'SQLBolt', url: 'https://sqlbolt.com/' },
+    ]);
+    expect(Date.parse(data.updatedAt)).toBeGreaterThan(0);
+  });
+
+  it('rejects invalid dates and empty titles', () => {
+    expect(() =>
+      useAppStore.getState().addDatedTask({
+        date: '2026-02-31',
+        title: 'X',
+        estimatedPomodoros: 1,
+      }),
+    ).toThrow('data válida');
+    expect(() =>
+      useAppStore.getState().addDatedTask({
+        date: '2026-12-14',
+        title: '   ',
+        estimatedPomodoros: 1,
+      }),
+    ).toThrow('nome');
+    expect(useAppStore.getState().data.dailyTasks).toHaveLength(0);
+  });
+
+  it('updates fields, status, pomodoros and links of a dated task', () => {
+    const created = useAppStore.getState().addDatedTask({
+      date: '2026-12-14',
+      title: 'Original',
+      estimatedPomodoros: 2,
+      links: [{ id: 'old', label: 'Antigo', url: 'https://old.example.com' }],
+    });
+
+    useAppStore.getState().updateDatedTask(created.id, {
+      date: '2026-12-16',
+      title: 'Atualizada',
+      scheduledTime: '',
+      estimatedPomodoros: 4,
+      pomodorosDone: 2,
+      status: 'done',
+      links: [{ id: 'new', label: 'Novo', url: 'novo.example.com' }],
+    });
+
+    const updated = useAppStore.getState().data.dailyTasks[0];
+    expect(updated).toMatchObject({
+      date: '2026-12-16',
+      title: 'Atualizada',
+      scheduledTime: undefined,
+      estimatedPomodoros: 4,
+      pomodorosDone: 2,
+      status: 'done',
+    });
+    expect(updated.completedAt).toBeTruthy();
+    expect(updated.links).toEqual([
+      { id: 'new', label: 'Novo', url: 'https://novo.example.com/' },
+    ]);
+
+    useAppStore
+      .getState()
+      .updateDatedTask(created.id, { status: 'pending', links: [] });
+    const reopened = useAppStore.getState().data.dailyTasks[0];
+    expect(reopened.status).toBe('pending');
+    expect(reopened.completedAt).toBeUndefined();
+    expect(reopened.links).toBeUndefined();
+  });
+
+  it('ignores invalid updates and removes a dated task', () => {
+    const created = useAppStore.getState().addDatedTask({
+      date: '2026-12-14',
+      title: 'Excluir',
+      estimatedPomodoros: 1,
+    });
+
+    useAppStore.getState().updateDatedTask(created.id, { date: '14/12/2026' });
+    useAppStore.getState().updateDatedTask(created.id, { title: '  ' });
+    expect(useAppStore.getState().data.dailyTasks[0].title).toBe('Excluir');
+
+    useAppStore.getState().removeDatedTask(created.id);
+    expect(useAppStore.getState().data.dailyTasks).toHaveLength(0);
+  });
+
+  it('does not wipe or duplicate dated tasks when the routine generates daily tasks', () => {
+    const date = todayKey();
+    useAppStore.getState().addDatedTask({
+      date,
+      title: 'Tarefa com data',
+      estimatedPomodoros: 2,
+    });
+    useAppStore.getState().addRoutineItem({
+      title: 'Item de rotina',
+      weekdays: [weekdayOf(date)],
+      estimatedPomodoros: 1,
+    });
+
+    useAppStore.getState().ensureTasksForDate(date);
+    useAppStore.getState().ensureTasksForDate(date);
+
+    const tasks = useAppStore.getState().data.dailyTasks;
+    expect(tasks).toHaveLength(2);
+    expect(
+      tasks.find((task) => task.title === 'Tarefa com data')?.routineItemId,
+    ).toBeUndefined();
+    expect(
+      tasks.find((task) => task.title === 'Item de rotina')?.routineItemId,
+    ).toBeTruthy();
+  });
+});
+
 describe('useAppStore data portability', () => {  it('exports and imports data', () => {
     useAppStore.getState().addRoutineItem({
       title: 'Escrever',

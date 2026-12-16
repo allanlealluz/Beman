@@ -472,6 +472,17 @@ code {
   color: var(--accent);
 }
 
+.icon-button-danger {
+  border-color: rgba(224, 133, 125, 0.28);
+  color: var(--danger);
+}
+
+.icon-button-danger:hover {
+  border-color: rgba(224, 133, 125, 0.55);
+  background: rgba(224, 133, 125, 0.12);
+  color: var(--danger);
+}
+
 .spin {
   animation: spin 1s linear infinite;
 }
@@ -912,22 +923,23 @@ input[type='number'] {
 
 .task-title-line {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 8px;
   min-width: 0;
 }
 
 .task-title-line h3 {
-  overflow: hidden;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--sans);
   font-size: 0.92rem;
   font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
 }
 
 .task-time {
   flex-shrink: 0;
+  margin-top: 2px;
   color: var(--faint);
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
@@ -2055,6 +2067,173 @@ input[type='number'] {
 }
 
 /* =========================================================
+   Resource links
+   ========================================================= */
+.resource-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 3px;
+}
+
+.resource-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 9px;
+  border: 1px solid rgba(157, 185, 204, 0.28);
+  border-radius: 999px;
+  background: rgba(157, 185, 204, 0.08);
+  color: var(--info);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow: hidden;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.resource-link:hover {
+  border-color: rgba(157, 185, 204, 0.55);
+  background: rgba(157, 185, 204, 0.16);
+  color: #d7e6f0;
+  text-decoration: none;
+}
+
+.resource-link svg {
+  flex-shrink: 0;
+}
+
+.resource-link span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.link-editor-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.link-editor-row input {
+  min-width: 0;
+}
+
+.link-field > .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* =========================================================
+   Dated tasks (Rotina)
+   ========================================================= */
+.dated-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dated-panel .panel-head {
+  margin-bottom: 12px;
+}
+
+.dated-panel .panel-sub {
+  max-width: 78ch;
+}
+
+.dated-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dated-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dated-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.dated-group-head h3 {
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.dated-group-key {
+  color: var(--faint);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-badge-today {
+  background: rgba(194, 174, 125, 0.16);
+  color: var(--accent);
+}
+
+.dated-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid rgba(194, 174, 125, 0.28);
+  border-radius: 12px;
+  background: rgba(194, 174, 125, 0.04);
+}
+
+.dated-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dated-editor-head h3 {
+  font-size: 1.2rem;
+}
+
+.focus-task-info .resource-links {
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.focus-complete-resources {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.focus-setup-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* =========================================================
    Responsive
    ========================================================= */
 @media (max-width: 1040px) {
@@ -2218,6 +2397,14 @@ input[type='number'] {
   .task-actions {
     grid-column: 2;
     justify-content: flex-end;
+  }
+
+  .link-editor-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .link-editor-label {
+    grid-column: 1 / -1;
   }
 
   .history-numbers {

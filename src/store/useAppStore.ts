@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { todayKey } from '../domain/date';
+import { isDateKey, todayKey } from '../domain/date';
+import { sanitizeLinks } from '../domain/links';
 import { sessionDateKey } from '../domain/stats';
 import { buildTasksForDate } from '../domain/tasks';
 import { isExpired, plannedSecondsFor } from '../domain/timer';
@@ -9,6 +10,7 @@ import {
   type AppData,
   type DailyTask,
   type FocusSession,
+  type ResourceLink,
   type RoutineItem,
   type SessionMode,
   type Settings,
@@ -22,6 +24,18 @@ export interface RoutineInput {
   weekdays: number[];
   scheduledTime?: string;
   estimatedPomodoros: number;
+  links?: ResourceLink[];
+}
+
+/** Tarefa avulsa/cronograma com data própria (sem item de rotina). */
+export interface DatedTaskInput {
+  date: string;
+  title: string;
+  scheduledTime?: string;
+  estimatedPomodoros: number;
+  pomodorosDone?: number;
+  status?: TaskStatus;
+  links?: ResourceLink[];
 }
 
 export interface FinishedSessionNotice {
@@ -45,6 +59,9 @@ interface AppStore {
   updateRoutineItem: (id: string, patch: Partial<RoutineInput>) => void;
   removeRoutineItem: (id: string) => void;
   toggleRoutineActive: (id: string) => void;
+  addDatedTask: (input: DatedTaskInput) => DailyTask;
+  updateDatedTask: (id: string, patch: Partial<DatedTaskInput>) => void;
+  removeDatedTask: (id: string) => void;
   setTaskStatus: (taskId: string, status: TaskStatus) => void;
   startSession: (mode: SessionMode, taskId?: string) => void;
   pauseSession: () => void;
@@ -158,6 +175,21 @@ function touch(data: AppData): AppData {
   return { ...data, updatedAt: new Date().toISOString() };
 }
 
+function cleanLinks(links?: ResourceLink[]): ResourceLink[] | undefined {
+  const sanitized = sanitizeLinks(links ?? []);
+  return sanitized.length ? sanitized : undefined;
+}
+
+function clampPomodoros(value: number): number {
+  if (!Number.isFinite(value)) return 1;
+  return Math.min(99, Math.max(1, Math.round(value)));
+}
+
+function clampDone(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(99, Math.max(0, Math.round(value)));
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -253,6 +285,7 @@ export const useAppStore = create<AppStore>()(
           estimatedPomodoros: Math.max(1, input.estimatedPomodoros),
           active: true,
           createdAt: new Date().toISOString(),
+          links: cleanLinks(input.links),
         };
 
         set((state) => ({
@@ -278,6 +311,10 @@ export const useAppStore = create<AppStore>()(
                       patch.notes !== undefined
                         ? patch.notes.trim() || undefined
                         : item.notes,
+                    scheduledTime:
+                      patch.scheduledTime !== undefined
+                        ? patch.scheduledTime || undefined
+                        : item.scheduledTime,
                     weekdays: patch.weekdays
                       ? [...new Set(patch.weekdays)].sort((a, b) => a - b)
                       : item.weekdays,
@@ -285,6 +322,10 @@ export const useAppStore = create<AppStore>()(
                       patch.estimatedPomodoros !== undefined
                         ? Math.max(1, patch.estimatedPomodoros)
                         : item.estimatedPomodoros,
+                    links:
+                      patch.links !== undefined
+                        ? cleanLinks(patch.links)
+                        : item.links,
                   }
                 : item,
             ),
@@ -319,6 +360,91 @@ export const useAppStore = create<AppStore>()(
             routineItems: state.data.routineItems.map((item) =>
               item.id === id ? { ...item, active: !item.active } : item,
             ),
+          }),
+        }));
+      },
+
+      addDatedTask: (input) => {
+        const title = input.title.trim();
+        if (!title) throw new Error('Dê um nome para a tarefa.');
+        if (!isDateKey(input.date)) throw new Error('Escolha uma data válida.');
+
+        const status = input.status ?? 'pending';
+        const task: DailyTask = {
+          id: createId(),
+          date: input.date,
+          title,
+          status,
+          completedAt: status === 'done' ? new Date().toISOString() : undefined,
+          pomodorosDone: clampDone(input.pomodorosDone ?? 0),
+          estimatedPomodoros: clampPomodoros(input.estimatedPomodoros),
+          scheduledTime: input.scheduledTime?.trim() || undefined,
+          links: cleanLinks(input.links),
+        };
+
+        set((state) => ({
+          data: touch({
+            ...state.data,
+            dailyTasks: [...state.data.dailyTasks, task],
+          }),
+        }));
+
+        return task;
+      },
+
+      updateDatedTask: (id, patch) => {
+        if (patch.title !== undefined && !patch.title.trim()) return;
+        if (patch.date !== undefined && !isDateKey(patch.date)) return;
+
+        set((state) => {
+          const target = state.data.dailyTasks.find((task) => task.id === id);
+          if (!target) return state;
+
+          const status = patch.status ?? target.status;
+          const updated: DailyTask = {
+            ...target,
+            date: patch.date ?? target.date,
+            title:
+              patch.title !== undefined ? patch.title.trim() : target.title,
+            scheduledTime:
+              patch.scheduledTime !== undefined
+                ? patch.scheduledTime.trim() || undefined
+                : target.scheduledTime,
+            pomodorosDone:
+              patch.pomodorosDone !== undefined
+                ? clampDone(patch.pomodorosDone)
+                : target.pomodorosDone,
+            estimatedPomodoros:
+              patch.estimatedPomodoros !== undefined
+                ? clampPomodoros(patch.estimatedPomodoros)
+                : target.estimatedPomodoros,
+            status,
+            completedAt:
+              status === 'done'
+                ? (target.completedAt ?? new Date().toISOString())
+                : undefined,
+            links:
+              patch.links !== undefined
+                ? cleanLinks(patch.links)
+                : target.links,
+          };
+
+          return {
+            data: touch({
+              ...state.data,
+              dailyTasks: state.data.dailyTasks.map((task) =>
+                task.id === id ? updated : task,
+              ),
+            }),
+          };
+        });
+      },
+
+      removeDatedTask: (id) => {
+        set((state) => ({
+          data: touch({
+            ...state.data,
+            dailyTasks: state.data.dailyTasks.filter((task) => task.id !== id),
           }),
         }));
       },

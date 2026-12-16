@@ -2,6 +2,12 @@ export type SessionMode = 'focus' | 'short_break' | 'long_break';
 export type SessionStatus = 'running' | 'paused' | 'completed' | 'abandoned';
 export type TaskStatus = 'pending' | 'done' | 'skipped';
 
+export interface ResourceLink {
+  id: string;
+  label: string;
+  url: string;
+}
+
 export interface RoutineItem {
   id: string;
   title: string;
@@ -11,6 +17,7 @@ export interface RoutineItem {
   estimatedPomodoros: number;
   active: boolean;
   createdAt: string;
+  links?: ResourceLink[];
 }
 
 export interface DailyTask {
@@ -23,6 +30,7 @@ export interface DailyTask {
   pomodorosDone: number;
   estimatedPomodoros: number;
   scheduledTime?: string;
+  links?: ResourceLink[];
 }
 
 export interface FocusSession {
