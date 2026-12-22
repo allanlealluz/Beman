@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import type { DailyTask } from '../domain/types';
 import { ResourceLinks } from './ResourceLinks';
+import { TaskChecklist } from './TaskChecklist';
 
 interface TaskRowProps {
   task: DailyTask;
@@ -77,23 +78,14 @@ export function TaskRow({
         {task.notes ? <p className="task-notes">{task.notes}</p> : null}
 
         {task.checklist?.length ? (
-          <ul className="task-checklist">
-            {task.checklist.map((item) => (
-              <li key={item.id} className={item.done ? 'is-done' : ''}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={item.done}
-                    disabled={!onToggleChecklistItem}
-                    onChange={() =>
-                      onToggleChecklistItem?.(task.id, item.id)
-                    }
-                  />
-                  <span>{item.text}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
+          <TaskChecklist
+            items={task.checklist}
+            onToggle={
+              onToggleChecklistItem
+                ? (itemId) => onToggleChecklistItem(task.id, itemId)
+                : undefined
+            }
+          />
         ) : null}
 
         <ResourceLinks links={task.links} />

@@ -15,6 +15,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ProgressRing } from '../components/ProgressRing';
 import { QuoteCard } from '../components/QuoteCard';
 import { ResourceLinks } from '../components/ResourceLinks';
+import { TaskChecklist } from '../components/TaskChecklist';
 import { useToast } from '../components/Toast';
 import { todayKey } from '../domain/date';
 import {
@@ -73,6 +74,9 @@ export function FocusPage() {
   const lastFinished = useAppStore((state) => state.lastFinished);
   const dismissLastFinished = useAppStore(
     (state) => state.dismissLastFinished,
+  );
+  const toggleTaskChecklistItem = useAppStore(
+    (state) => state.toggleTaskChecklistItem,
   );
   const { pushToast } = useToast();
 
@@ -327,6 +331,17 @@ export function FocusPage() {
                     <span className="focus-task-progress">
                       {formatTaskProgress(visibleActiveTask)}
                     </span>
+                    {visibleActiveTask.notes ? (
+                      <p className="task-notes">{visibleActiveTask.notes}</p>
+                    ) : null}
+                    {visibleActiveTask.checklist?.length ? (
+                      <TaskChecklist
+                        items={visibleActiveTask.checklist}
+                        onToggle={(itemId) =>
+                          toggleTaskChecklistItem(visibleActiveTask.id, itemId)
+                        }
+                      />
+                    ) : null}
                     {visibleActiveTask.links?.length ? (
                       <>
                         <ResourceLinks
@@ -445,6 +460,25 @@ export function FocusPage() {
                   ))}
                 </select>
               </label>
+
+              {selectedTask?.notes || selectedTask?.checklist?.length ? (
+                <div className="focus-setup-task">
+                  <span className="field-label">
+                    Checklist da tarefa selecionada
+                  </span>
+                  {selectedTask.notes ? (
+                    <p className="task-notes">{selectedTask.notes}</p>
+                  ) : null}
+                  {selectedTask.checklist?.length ? (
+                    <TaskChecklist
+                      items={selectedTask.checklist}
+                      onToggle={(itemId) =>
+                        toggleTaskChecklistItem(selectedTask.id, itemId)
+                      }
+                    />
+                  ) : null}
+                </div>
+              ) : null}
 
               {selectedTask?.links?.length ? (
                 <div className="focus-setup-links">

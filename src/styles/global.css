@@ -2300,10 +2300,22 @@ input[type='number'] {
   margin-top: 8px;
 }
 
-.focus-setup-links {
+.focus-setup-links,
+.focus-setup-task {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.focus-task-info .task-checklist,
+.focus-task-info .task-notes {
+  width: 100%;
+  max-width: 52ch;
+  text-align: left;
+}
+
+.focus-task-info .task-checklist {
+  margin-top: 8px;
 }
 
 /* =========================================================
