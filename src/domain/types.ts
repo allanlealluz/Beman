@@ -8,6 +8,12 @@ export interface ResourceLink {
   url: string;
 }
 
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
 export interface RoutineItem {
   id: string;
   title: string;
@@ -25,6 +31,8 @@ export interface DailyTask {
   routineItemId?: string;
   date: string;
   title: string;
+  notes?: string;
+  checklist?: ChecklistItem[];
   status: TaskStatus;
   completedAt?: string;
   pomodorosDone: number;

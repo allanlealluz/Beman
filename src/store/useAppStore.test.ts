@@ -436,6 +436,96 @@ describe('useAppStore dated tasks', () => {
     expect(useAppStore.getState().data.dailyTasks).toHaveLength(0);
   });
 
+  it('stores a cleaned checklist on dated tasks', () => {
+    const created = useAppStore.getState().addDatedTask({
+      date: '2026-12-14',
+      title: 'S2D2 · Monsai',
+      notes: '  Contexto do dia  ',
+      estimatedPomodoros: 3,
+      checklist: [
+        { id: 'c1', text: '  Ler Assertions  ', done: false },
+        { id: 'c2', text: '   ', done: false },
+        { id: 'c3', text: 'SQL HAVING', done: true },
+      ],
+    });
+
+    expect(created.notes).toBe('Contexto do dia');
+    expect(created.checklist).toEqual([
+      { id: 'c1', text: 'Ler Assertions', done: false },
+      { id: 'c3', text: 'SQL HAVING', done: true },
+    ]);
+
+    const allBlank = useAppStore.getState().addDatedTask({
+      date: '2026-12-14',
+      title: 'Sem checklist',
+      estimatedPomodoros: 1,
+      checklist: [{ id: 'x', text: '  ', done: false }],
+    });
+    expect(allBlank.checklist).toBeUndefined();
+  });
+
+  it('updates the checklist only when provided', () => {
+    const created = useAppStore.getState().addDatedTask({
+      date: '2026-12-14',
+      title: 'Com checklist',
+      estimatedPomodoros: 1,
+      checklist: [{ id: 'c1', text: 'Item', done: false }],
+    });
+
+    useAppStore.getState().updateDatedTask(created.id, { title: 'Só título' });
+    expect(useAppStore.getState().data.dailyTasks[0].checklist).toEqual([
+      { id: 'c1', text: 'Item', done: false },
+    ]);
+
+    useAppStore.getState().updateDatedTask(created.id, {
+      checklist: [{ id: 'c1', text: 'Item editado', done: true }],
+    });
+    expect(useAppStore.getState().data.dailyTasks[0].checklist).toEqual([
+      { id: 'c1', text: 'Item editado', done: true },
+    ]);
+  });
+
+  it('toggles a single checklist item without touching the rest', () => {
+    const created = useAppStore.getState().addDatedTask({
+      date: '2026-12-14',
+      title: 'Toggle',
+      estimatedPomodoros: 1,
+      checklist: [
+        { id: 'c1', text: 'Um', done: false },
+        { id: 'c2', text: 'Dois', done: false },
+      ],
+    });
+
+    useAppStore.getState().toggleTaskChecklistItem(created.id, 'c2');
+
+    const task = useAppStore.getState().data.dailyTasks[0];
+    expect(task.checklist).toEqual([
+      { id: 'c1', text: 'Um', done: false },
+      { id: 'c2', text: 'Dois', done: true },
+    ]);
+    expect(task.status).toBe('pending');
+  });
+
+  it('keeps notes and checklist through an export/import round trip', () => {
+    useAppStore.getState().addDatedTask({
+      date: '2026-12-22',
+      title: 'Monsai S2D2',
+      notes: 'Mini-checklist',
+      estimatedPomodoros: 3,
+      checklist: [{ id: 'c1', text: 'Rodar teste', done: true }],
+    });
+
+    const raw = useAppStore.getState().exportData();
+    useAppStore.getState().resetData();
+    useAppStore.getState().importData(raw);
+
+    const task = useAppStore.getState().data.dailyTasks[0];
+    expect(task.notes).toBe('Mini-checklist');
+    expect(task.checklist).toEqual([
+      { id: 'c1', text: 'Rodar teste', done: true },
+    ]);
+  });
+
   it('does not wipe or duplicate dated tasks when the routine generates daily tasks', () => {
     const date = todayKey();
     useAppStore.getState().addDatedTask({

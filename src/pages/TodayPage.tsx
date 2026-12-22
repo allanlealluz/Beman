@@ -39,6 +39,9 @@ export function TodayPage() {
   const data = useAppStore((state) => state.data);
   const ensureTasksForDate = useAppStore((state) => state.ensureTasksForDate);
   const setTaskStatus = useAppStore((state) => state.setTaskStatus);
+  const toggleTaskChecklistItem = useAppStore(
+    (state) => state.toggleTaskChecklistItem,
+  );
   const startSession = useAppStore((state) => state.startSession);
   const seedExample = useAppStore((state) => state.seedExample);
   const { pushToast } = useToast();
@@ -219,6 +222,7 @@ export function TodayPage() {
                   task={task}
                   onStart={startTask}
                   onSetStatus={setTaskStatus}
+                  onToggleChecklistItem={toggleTaskChecklistItem}
                   startDisabled={Boolean(active)}
                 />
               ))}

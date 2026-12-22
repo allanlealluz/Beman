@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CalendarDays, Plus, X } from 'lucide-react';
+import { CalendarDays, Plus, Trash2, X } from 'lucide-react';
 import { LinkEditor } from './LinkEditor';
 import { TaskRow } from './TaskRow';
 import { useToast } from './Toast';
@@ -16,7 +16,8 @@ import {
   type LinkDraft,
 } from '../domain/links';
 import { sortDailyTasks } from '../domain/tasks';
-import type { DailyTask, TaskStatus } from '../domain/types';
+import type { ChecklistItem, DailyTask, TaskStatus } from '../domain/types';
+import { createId } from '../lib/id';
 import { requestNotificationPermission } from '../lib/notifications';
 import { primeAudio } from '../lib/sound';
 import { getActiveSession, useAppStore } from '../store/useAppStore';
@@ -24,6 +25,8 @@ import { getActiveSession, useAppStore } from '../store/useAppStore';
 interface DatedFormState {
   date: string;
   title: string;
+  notes: string;
+  checklist: ChecklistItem[];
   scheduledTime: string;
   estimatedPomodoros: number;
   pomodorosDone: number;
@@ -40,6 +43,8 @@ function emptyDatedForm(date = todayKey()): DatedFormState {
   return {
     date,
     title: '',
+    notes: '',
+    checklist: [],
     scheduledTime: '',
     estimatedPomodoros: 1,
     pomodorosDone: 0,
@@ -54,11 +59,15 @@ export function DatedTasksPanel() {
   const updateDatedTask = useAppStore((state) => state.updateDatedTask);
   const removeDatedTask = useAppStore((state) => state.removeDatedTask);
   const setTaskStatus = useAppStore((state) => state.setTaskStatus);
+  const toggleTaskChecklistItem = useAppStore(
+    (state) => state.toggleTaskChecklistItem,
+  );
   const startSession = useAppStore((state) => state.startSession);
   const { pushToast } = useToast();
   const navigate = useNavigate();
 
   const [editor, setEditor] = useState<DatedEditorState | null>(null);
+  const [newChecklistText, setNewChecklistText] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
   const active = getActiveSession(data.sessions);
@@ -87,17 +96,21 @@ export function DatedTasksPanel() {
   const total = groups.reduce((sum, group) => sum + group.tasks.length, 0);
 
   const openNew = () => {
+    setNewChecklistText('');
     setFormError(null);
     setEditor({ id: null, form: emptyDatedForm() });
   };
 
   const openEdit = (task: DailyTask) => {
+    setNewChecklistText('');
     setFormError(null);
     setEditor({
       id: task.id,
       form: {
         date: task.date,
         title: task.title,
+        notes: task.notes ?? '',
+        checklist: (task.checklist ?? []).map((item) => ({ ...item })),
         scheduledTime: task.scheduledTime ?? '',
         estimatedPomodoros: task.estimatedPomodoros,
         pomodorosDone: task.pomodorosDone,
@@ -111,6 +124,40 @@ export function DatedTasksPanel() {
     setEditor((current) =>
       current ? { ...current, form: { ...current.form, ...patch } } : current,
     );
+  };
+
+  const closeEditor = () => {
+    setEditor(null);
+    setNewChecklistText('');
+    setFormError(null);
+  };
+
+  const addChecklistItem = () => {
+    const text = newChecklistText.trim();
+    if (!text) return;
+    updateForm({
+      checklist: [
+        ...(editor?.form.checklist ?? []),
+        { id: createId(), text, done: false },
+      ],
+    });
+    setNewChecklistText('');
+  };
+
+  const updateChecklistItem = (itemId: string, patch: Partial<ChecklistItem>) => {
+    if (!editor) return;
+    updateForm({
+      checklist: editor.form.checklist.map((item) =>
+        item.id === itemId ? { ...item, ...patch } : item,
+      ),
+    });
+  };
+
+  const removeChecklistItem = (itemId: string) => {
+    if (!editor) return;
+    updateForm({
+      checklist: editor.form.checklist.filter((item) => item.id !== itemId),
+    });
   };
 
   const submit = () => {
@@ -135,6 +182,8 @@ export function DatedTasksPanel() {
     const input = {
       date: editor.form.date,
       title,
+      notes: editor.form.notes || undefined,
+      checklist: editor.form.checklist,
       scheduledTime: editor.form.scheduledTime || undefined,
       estimatedPomodoros: editor.form.estimatedPomodoros,
       pomodorosDone: editor.form.pomodorosDone,
@@ -150,8 +199,7 @@ export function DatedTasksPanel() {
       pushToast('Tarefa com data adicionada.', 'success');
     }
 
-    setEditor(null);
-    setFormError(null);
+    closeEditor();
   };
 
   const confirmRemove = (task: DailyTask) => {
@@ -163,8 +211,7 @@ export function DatedTasksPanel() {
     removeDatedTask(task.id);
     pushToast('Tarefa com data excluída.', 'info');
     if (editor?.id === task.id) {
-      setEditor(null);
-      setFormError(null);
+      closeEditor();
     }
   };
 
@@ -224,10 +271,7 @@ export function DatedTasksPanel() {
             <button
               type="button"
               className="icon-button"
-              onClick={() => {
-                setEditor(null);
-                setFormError(null);
-              }}
+              onClick={closeEditor}
               aria-label="Fechar editor de tarefa com data"
             >
               <X size={16} aria-hidden />
@@ -246,6 +290,19 @@ export function DatedTasksPanel() {
                 placeholder="Ex.: Revisar SQL JOIN"
                 maxLength={120}
                 autoFocus
+              />
+            </label>
+
+            <label className="field field-span">
+              <span className="field-label">Notas (opcional)</span>
+              <textarea
+                value={editor.form.notes}
+                onChange={(event) =>
+                  updateForm({ notes: event.target.value })
+                }
+                placeholder="Checklist, objetivo, passos, evidências..."
+                rows={6}
+                maxLength={8000}
               />
             </label>
 
@@ -322,6 +379,76 @@ export function DatedTasksPanel() {
               </select>
             </label>
 
+            <div className="field field-span">
+              <span className="field-label">Checklist (opcional)</span>
+              {editor.form.checklist.length ? (
+                <ul className="checklist-editor">
+                  {editor.form.checklist.map((item) => (
+                    <li key={item.id}>
+                      <input
+                        type="checkbox"
+                        checked={item.done}
+                        aria-label={`Marcar "${item.text}" como concluído`}
+                        onChange={(event) =>
+                          updateChecklistItem(item.id, {
+                            done: event.target.checked,
+                          })
+                        }
+                      />
+                      <input
+                        type="text"
+                        value={item.text}
+                        aria-label="Descrição do item do checklist"
+                        onChange={(event) =>
+                          updateChecklistItem(item.id, {
+                            text: event.target.value,
+                          })
+                        }
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') event.preventDefault();
+                        }}
+                        maxLength={300}
+                      />
+                      <button
+                        type="button"
+                        className="icon-button icon-button-danger"
+                        onClick={() => removeChecklistItem(item.id)}
+                        aria-label={`Remover item "${item.text}"`}
+                        title="Remover item"
+                      >
+                        <Trash2 size={15} aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <div className="checklist-add">
+                <input
+                  type="text"
+                  value={newChecklistText}
+                  onChange={(event) =>
+                    setNewChecklistText(event.target.value)
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      addChecklistItem();
+                    }
+                  }}
+                  placeholder={'Ex.: Rodar .\\mvnw.cmd "-Dtest=TelemetriaServiceTest" test'}
+                  maxLength={300}
+                />
+                <button
+                  type="button"
+                  className="button button-ghost button-sm"
+                  onClick={addChecklistItem}
+                >
+                  <Plus size={14} aria-hidden />
+                  Adicionar item
+                </button>
+              </div>
+            </div>
+
             <LinkEditor
               links={editor.form.links}
               onChange={(links) => updateForm({ links })}
@@ -337,10 +464,7 @@ export function DatedTasksPanel() {
             <button
               type="button"
               className="button button-ghost"
-              onClick={() => {
-                setEditor(null);
-                setFormError(null);
-              }}
+              onClick={closeEditor}
             >
               Cancelar
             </button>
@@ -377,6 +501,7 @@ export function DatedTasksPanel() {
                     task={task}
                     onStart={startTask}
                     onSetStatus={setTaskStatus}
+                    onToggleChecklistItem={toggleTaskChecklistItem}
                     startDisabled={Boolean(active)}
                     onEdit={openEdit}
                     onDelete={confirmRemove}

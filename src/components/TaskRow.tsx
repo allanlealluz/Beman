@@ -13,6 +13,7 @@ interface TaskRowProps {
   task: DailyTask;
   onStart: (task: DailyTask) => void;
   onSetStatus: (taskId: string, status: DailyTask['status']) => void;
+  onToggleChecklistItem?: (taskId: string, itemId: string) => void;
   startDisabled?: boolean;
   onEdit?: (task: DailyTask) => void;
   onDelete?: (task: DailyTask) => void;
@@ -22,6 +23,7 @@ export function TaskRow({
   task,
   onStart,
   onSetStatus,
+  onToggleChecklistItem,
   startDisabled = false,
   onEdit,
   onDelete,
@@ -71,6 +73,28 @@ export function TaskRow({
             <span className="task-badge task-badge-skipped">Pulada</span>
           ) : null}
         </div>
+
+        {task.notes ? <p className="task-notes">{task.notes}</p> : null}
+
+        {task.checklist?.length ? (
+          <ul className="task-checklist">
+            {task.checklist.map((item) => (
+              <li key={item.id} className={item.done ? 'is-done' : ''}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={item.done}
+                    disabled={!onToggleChecklistItem}
+                    onChange={() =>
+                      onToggleChecklistItem?.(task.id, item.id)
+                    }
+                  />
+                  <span>{item.text}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
         <ResourceLinks links={task.links} />
       </div>

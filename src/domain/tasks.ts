@@ -28,6 +28,7 @@ export function buildTasksForDate(
       routineItemId: item.id,
       date: dateKey,
       title: item.title,
+      notes: item.notes,
       status: 'pending',
       pomodorosDone: 0,
       estimatedPomodoros: item.estimatedPomodoros,

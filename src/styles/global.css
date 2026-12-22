@@ -68,7 +68,8 @@ a:hover {
 
 button,
 input,
-select {
+select,
+textarea {
   font-family: inherit;
   font-size: inherit;
 }
@@ -527,7 +528,8 @@ code {
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border-strong);
@@ -537,15 +539,23 @@ select {
   font-size: 0.9rem;
 }
 
-input::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--faint);
 }
 
 input:focus,
-select:focus {
+select:focus,
+textarea:focus {
   outline: none;
   border-color: var(--accent-strong);
   box-shadow: 0 0 0 3px rgba(194, 174, 125, 0.13);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 96px;
+  line-height: 1.5;
 }
 
 select {
@@ -1663,6 +1673,69 @@ input[type='number'] {
 .routine-notes {
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+.task-notes {
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.task-checklist {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+
+.task-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.task-checklist input[type='checkbox'],
+.checklist-editor input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--accent-strong);
+  flex: none;
+  cursor: pointer;
+}
+
+.task-checklist li.is-done span {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+
+.checklist-editor {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.checklist-editor li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checklist-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checklist-add .button {
+  flex: none;
 }
 
 .routine-meta {

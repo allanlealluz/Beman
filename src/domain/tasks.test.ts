@@ -68,6 +68,16 @@ describe('buildTasksForDate', () => {
     expect(created[0].estimatedPomodoros).toBe(3);
   });
 
+  it('copies notes from the routine item', () => {
+    const created = buildTasksForDate(
+      [item({ notes: 'Checklist do dia' })],
+      [],
+      MONDAY,
+    );
+
+    expect(created[0].notes).toBe('Checklist do dia');
+  });
+
   it('copies resource links without sharing the same array or objects', () => {
     const links = [
       { id: 'link-1', label: 'SQLBolt', url: 'https://sqlbolt.com/' },

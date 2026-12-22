@@ -8,6 +8,7 @@ import { isExpired, plannedSecondsFor } from '../domain/timer';
 import {
   INITIAL_DATA,
   type AppData,
+  type ChecklistItem,
   type DailyTask,
   type FocusSession,
   type ResourceLink,
@@ -31,6 +32,8 @@ export interface RoutineInput {
 export interface DatedTaskInput {
   date: string;
   title: string;
+  notes?: string;
+  checklist?: ChecklistItem[];
   scheduledTime?: string;
   estimatedPomodoros: number;
   pomodorosDone?: number;
@@ -63,6 +66,7 @@ interface AppStore {
   updateDatedTask: (id: string, patch: Partial<DatedTaskInput>) => void;
   removeDatedTask: (id: string) => void;
   setTaskStatus: (taskId: string, status: TaskStatus) => void;
+  toggleTaskChecklistItem: (taskId: string, itemId: string) => void;
   startSession: (mode: SessionMode, taskId?: string) => void;
   pauseSession: () => void;
   resumeSession: () => void;
@@ -178,6 +182,17 @@ function touch(data: AppData): AppData {
 function cleanLinks(links?: ResourceLink[]): ResourceLink[] | undefined {
   const sanitized = sanitizeLinks(links ?? []);
   return sanitized.length ? sanitized : undefined;
+}
+
+function cleanChecklist(items?: ChecklistItem[]): ChecklistItem[] | undefined {
+  const cleaned = (items ?? [])
+    .map((item) => ({
+      id: item.id || createId(),
+      text: item.text.trim(),
+      done: Boolean(item.done),
+    }))
+    .filter((item) => item.text.length > 0);
+  return cleaned.length ? cleaned : undefined;
 }
 
 function clampPomodoros(value: number): number {
@@ -374,6 +389,8 @@ export const useAppStore = create<AppStore>()(
           id: createId(),
           date: input.date,
           title,
+          notes: input.notes?.trim() || undefined,
+          checklist: cleanChecklist(input.checklist),
           status,
           completedAt: status === 'done' ? new Date().toISOString() : undefined,
           pomodorosDone: clampDone(input.pomodorosDone ?? 0),
@@ -406,6 +423,14 @@ export const useAppStore = create<AppStore>()(
             date: patch.date ?? target.date,
             title:
               patch.title !== undefined ? patch.title.trim() : target.title,
+            notes:
+              patch.notes !== undefined
+                ? patch.notes.trim() || undefined
+                : target.notes,
+            checklist:
+              patch.checklist !== undefined
+                ? cleanChecklist(patch.checklist)
+                : target.checklist,
             scheduledTime:
               patch.scheduledTime !== undefined
                 ? patch.scheduledTime.trim() || undefined
@@ -460,6 +485,24 @@ export const useAppStore = create<AppStore>()(
                     status,
                     completedAt:
                       status === 'done' ? new Date().toISOString() : undefined,
+                  }
+                : task,
+            ),
+          }),
+        }));
+      },
+
+      toggleTaskChecklistItem: (taskId, itemId) => {
+        set((state) => ({
+          data: touch({
+            ...state.data,
+            dailyTasks: state.data.dailyTasks.map((task) =>
+              task.id === taskId && task.checklist?.length
+                ? {
+                    ...task,
+                    checklist: task.checklist.map((item) =>
+                      item.id === itemId ? { ...item, done: !item.done } : item,
+                    ),
                   }
                 : task,
             ),
