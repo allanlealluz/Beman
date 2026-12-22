@@ -1,0 +1,306 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-20T20:08:40.195Z",
+  "profile": {
+    "name": ""
+  },
+  "settings": {
+    "focusMinutes": 25,
+    "shortBreakMinutes": 5,
+    "longBreakMinutes": 15,
+    "longBreakEvery": 4,
+    "autoStartBreaks": false,
+    "autoStartFocus": false,
+    "sound": true,
+    "dailyGoalPomodoros": 6
+  },
+  "routineItems": [
+    {
+      "id": "c0fd09ca-2997-446d-b478-64162d04fc16",
+      "title": "CLC Store · Seg · Teoria",
+      "notes": "Semana atual: abra docs/plano-de-estudos.md → Semana N.\nPomodoro 1: leia os conceitos da semana.\nPomodoro 2: leia os arquivos do projeto listados, sublinhando o que não entendeu.\nFeche anotando 3 dúvidas para investigar.\nPanorama: marketplace = catálogo, carrinho, checkout, pedidos e admin. No CLC: Next.js (App Router) + Firestore + Stripe.",
+      "weekdays": [
+        1
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z",
+      "links": [
+        {
+          "id": "clc-next-docs",
+          "label": "Next.js Docs",
+          "url": "https://nextjs.org/docs"
+        },
+        {
+          "id": "clc-next-road",
+          "label": "Roadmap Next.js",
+          "url": "https://roadmap.sh/nextjs"
+        },
+        {
+          "id": "clc-commerce",
+          "label": "Next.js Commerce (loja de exemplo)",
+          "url": "https://github.com/vercel/commerce"
+        },
+        {
+          "id": "clc-medusa",
+          "label": "Medusa (e-commerce open source)",
+          "url": "https://docs.medusajs.com/"
+        },
+        {
+          "id": "clc-stripe-connect",
+          "label": "Stripe Connect (marketplace)",
+          "url": "https://docs.stripe.com/connect"
+        },
+        {
+          "id": "clc-tailwind",
+          "label": "Tailwind Docs",
+          "url": "https://tailwindcss.com/docs"
+        }
+      ]
+    },
+    {
+      "id": "749913ad-05a6-40c5-b287-71bcb14ad6a3",
+      "title": "CLC Store · Ter · Exercícios I",
+      "notes": "Faça os 2 primeiros exercícios da semana, um por pomodoro.\nSe travar mais de 10 min, consulte a doc oficial (links no plano) e anote o link que resolveu.\nNada de copiar solução pronta: escreva o que tentou.",
+      "weekdays": [
+        2
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z",
+      "links": [
+        {
+          "id": "clc-react",
+          "label": "React Learn",
+          "url": "https://react.dev/learn"
+        },
+        {
+          "id": "clc-ts-handbook",
+          "label": "TypeScript Handbook",
+          "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
+        },
+        {
+          "id": "clc-ts-road",
+          "label": "Roadmap TypeScript",
+          "url": "https://roadmap.sh/typescript"
+        }
+      ]
+    },
+    {
+      "id": "ebc881e0-e345-44e7-a2c6-61233e6956c6",
+      "title": "CLC Store · Qua · Quebrar & consertar",
+      "notes": "Escolha algo que funcionou ontem e quebre de propósito: mude um tipo, remova uma validação, force um erro.\nLeia a mensagem de erro inteira e conserte.\nAnote: causa → sintoma → correção.",
+      "weekdays": [
+        3
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z",
+      "links": [
+        {
+          "id": "clc-devtools",
+          "label": "Chrome DevTools",
+          "url": "https://developer.chrome.com/docs/devtools/"
+        },
+        {
+          "id": "clc-owasp",
+          "label": "OWASP Top 10",
+          "url": "https://owasp.org/www-project-top-ten/"
+        },
+        {
+          "id": "clc-owasp-cheats",
+          "label": "OWASP Cheat Sheets",
+          "url": "https://cheatsheetseries.owasp.org/"
+        },
+        {
+          "id": "clc-ptsw",
+          "label": "PortSwigger Academy",
+          "url": "https://portswigger.net/web-security"
+        }
+      ]
+    },
+    {
+      "id": "7e6e6b82-b084-465d-9d86-59f555936d48",
+      "title": "CLC Store · Qui · Exercícios II + doc",
+      "notes": "Termine os exercícios restantes.\nPara cada um, explique em uma frase por que a solução funciona.\nDepois leia a seção correspondente da documentação e compare com o que fez.",
+      "weekdays": [
+        4
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z",
+      "links": [
+        {
+          "id": "clc-stripe-checkout",
+          "label": "Stripe Checkout",
+          "url": "https://docs.stripe.com/payments/checkout"
+        },
+        {
+          "id": "clc-stripe-webhooks",
+          "label": "Stripe Webhooks",
+          "url": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "id": "clc-firestore",
+          "label": "Firestore",
+          "url": "https://firebase.google.com/docs/firestore"
+        },
+        {
+          "id": "clc-authjs",
+          "label": "Auth.js (NextAuth)",
+          "url": "https://authjs.dev/"
+        }
+      ]
+    },
+    {
+      "id": "ef3f1a44-f8ec-4208-b44a-3189218f667b",
+      "title": "CLC Store · Sex · Revisão da semana",
+      "notes": "Refaça de memória um exercício da semana, sem olhar.\nDepois compare com a sua solução original e anote a diferença.\nO balanço da semana fica no fechamento do dia.",
+      "weekdays": [
+        5
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z",
+      "links": [
+        {
+          "id": "clc-next-learn",
+          "label": "Next.js Learn",
+          "url": "https://nextjs.org/learn"
+        },
+        {
+          "id": "clc-vitest",
+          "label": "Vitest",
+          "url": "https://vitest.dev/guide/"
+        },
+        {
+          "id": "clc-rtl",
+          "label": "Testing Library",
+          "url": "https://testing-library.com/docs/react-testing-library/intro/"
+        },
+        {
+          "id": "clc-feynman",
+          "label": "Técnica Feynman",
+          "url": "https://fs.blog/feynman-technique/"
+        }
+      ]
+    },
+    {
+      "id": "bcf4f287-9c20-4653-bc0c-aa21f8255751",
+      "title": "Fechamento · diário de estudo",
+      "notes": "Anote: o que estudei, o que travou, o que quero investigar amanhã.\nNa sexta, faça o balanço da semana e escolha o foco da próxima.",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "scheduledTime": "21:30",
+      "estimatedPomodoros": 1,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z"
+    },
+    {
+      "id": "f4a62607-2979-4b07-a11e-b5e75fc554f6",
+      "title": "IA · trilha de engenharia",
+      "notes": "Ative só quando for começar: a rotina do Beman não tem data de início.\nOrdem: 01 Base → 02 Escala → 03 Do zero → 04 Eficiência → 05 Alinhamento → 06 Agentes → 07 Produto.\nDetalhe, links e prática de cada módulo: docs/plano-ia.md.\nRitmo pensado: 2 pomodoros em seg/qua/sex.",
+      "weekdays": [
+        1,
+        3,
+        5
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": false,
+      "createdAt": "2026-12-21T14:31:23.630Z",
+      "links": [
+        {
+          "id": "lnk-ia-road",
+          "label": "Roadmap AI Engineer",
+          "url": "https://roadmap.sh/ai-engineer"
+        },
+        {
+          "id": "lnk-ia-zth",
+          "label": "Karpathy · Zero to Hero",
+          "url": "https://karpathy.ai/zero-to-hero.html"
+        }
+      ]
+    },
+    {
+      "id": "b2657621-b797-452f-ba98-711d15ac6029",
+      "title": "Revisão · Estruturas de dados",
+      "notes": "1 pomodoro por semana para não enferrujar.\nAlterne: visualizar no VisuAlgo, revisar Big-O e resolver 1 problema no NeetCode.\nExplique em voz alta: qual estrutura, por que ela e o custo de cada operação.",
+      "weekdays": [
+        6
+      ],
+      "scheduledTime": "10:00",
+      "estimatedPomodoros": 1,
+      "active": true,
+      "createdAt": "2026-12-21T21:56:42.475Z",
+      "links": [
+        {
+          "id": "46ac6371-4cd5-45e9-bff6-f424771043d3",
+          "label": "Big-O Cheat Sheet",
+          "url": "https://www.bigocheatsheet.com/"
+        },
+        {
+          "id": "37a78082-9584-4451-bfe8-3f375c08be9f",
+          "label": "VisuAlgo (visualizar)",
+          "url": "https://visualgo.net/en"
+        },
+        {
+          "id": "b495e2d1-393d-4c71-88f4-4ff681cb2f16",
+          "label": "NeetCode Roadmap (prática)",
+          "url": "https://neetcode.io/roadmap"
+        },
+        {
+          "id": "73fffc7d-9a49-44b2-9464-f60fbda3930e",
+          "label": "W3Schools DSA",
+          "url": "https://www.w3schools.com/dsa/"
+        }
+      ]
+    },
+    {
+      "id": "48c25760-7312-4e8c-8405-219efd1da79b",
+      "title": "Revisão · System patterns",
+      "notes": "1 pomodoro por semana.\nLeia 1 padrão (Refactoring Guru) ou 1 conceito do System Design Primer.\nResponda: que problema resolve, qual o tradeoff e onde isso aparece no CLC Store ou no Beman.",
+      "weekdays": [
+        0
+      ],
+      "scheduledTime": "10:00",
+      "estimatedPomodoros": 1,
+      "active": true,
+      "createdAt": "2026-12-21T21:56:42.475Z",
+      "links": [
+        {
+          "id": "13669b19-5c6a-4444-b5ca-4b599c96648a",
+          "label": "Roadmap System Design",
+          "url": "https://roadmap.sh/system-design"
+        },
+        {
+          "id": "6589010b-db56-4033-ba0b-db3cc03f537e",
+          "label": "Refactoring Guru · Design Patterns",
+          "url": "https://refactoring.guru/design-patterns"
+        },
+        {
+          "id": "9b20a72f-4f84-4c06-a6ba-51b8faef5161",
+          "label": "System Design Primer",
+          "url": "https://github.com/donnemartin/system-design-primer"
+        },
+        {
+          "id": "99019a69-3c2b-4d2a-888e-580f6241fb14",
+          "label": "Padrões de sistemas distribuídos (Fowler)",
+          "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/"
+        }
+      ]
+    }
+  ],
+  "dailyTasks": [],
+  "sessions": []
+}

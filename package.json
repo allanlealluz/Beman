@@ -16,6 +16,9 @@
     "preview:cf": "npm run build && wrangler pages dev"
   },
   "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/cli": "8.7.1",
+    "@capacitor/core": "8.7.1",
     "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",

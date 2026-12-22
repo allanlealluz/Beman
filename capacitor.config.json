@@ -1,0 +1,8 @@
+{
+  "appId": "dev.allan.beman",
+  "appName": "Beman",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

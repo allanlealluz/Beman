@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mesmo "B" do favicon (public/favicon.svg), centralizado na zona segura. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="18"
+        android:translateY="18"
+        android:scaleX="1.125"
+        android:scaleY="1.125">
+        <path
+            android:fillColor="#E4E4E7"
+            android:pathData="M19,15h15.5c8.4,0 13.5,4.1 13.5,11.2 0,4.8 -2.4,8.1 -6.9,9.9L49,49h-9.3l-6.4,-10.5H27V49h-8V15zM27,22.1v9.3h6.1c3.8,0 5.9,-1.7 5.9,-4.7s-2.1,-4.6 -5.9,-4.6H27z" />
+    </group>
+</vector>

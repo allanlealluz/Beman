@@ -1,0 +1,2622 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-21T21:56:42.475Z",
+  "profile": {
+    "name": "Allan"
+  },
+  "settings": {
+    "focusMinutes": 25,
+    "shortBreakMinutes": 5,
+    "longBreakMinutes": 15,
+    "longBreakEvery": 4,
+    "autoStartBreaks": false,
+    "autoStartFocus": false,
+    "sound": true,
+    "dailyGoalPomodoros": 4
+  },
+  "routineItems": [
+    {
+      "id": "649e5ea8-3ea3-4c59-8d71-b0bc89984661",
+      "title": "Ler 20 paginas Mais esperto que o diabo",
+      "active": true,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "createdAt": "2026-12-12T22:14:23.944Z",
+      "estimatedPomodoros": 1,
+      "scheduledTime": "21:00"
+    },
+    {
+      "id": "c0fd09ca-2997-446d-b478-64162d04fc16",
+      "title": "CLC Store · Seg · Teoria",
+      "notes": "Semana atual: abra docs/plano-de-estudos.md → Semana N.\nPomodoro 1: leia os conceitos da semana.\nPomodoro 2: leia os arquivos do projeto listados, sublinhando o que não entendeu.\nFeche anotando 3 dúvidas para investigar.\nPanorama: marketplace = catálogo, carrinho, checkout, pedidos e admin. No CLC: Next.js (App Router) + Firestore + Stripe.",
+      "weekdays": [
+        1
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z",
+      "links": [
+        {
+          "id": "clc-next-docs",
+          "label": "Next.js Docs",
+          "url": "https://nextjs.org/docs"
+        },
+        {
+          "id": "clc-next-road",
+          "label": "Roadmap Next.js",
+          "url": "https://roadmap.sh/nextjs"
+        },
+        {
+          "id": "clc-commerce",
+          "label": "Next.js Commerce (loja de exemplo)",
+          "url": "https://github.com/vercel/commerce"
+        },
+        {
+          "id": "clc-medusa",
+          "label": "Medusa (e-commerce open source)",
+          "url": "https://docs.medusajs.com/"
+        },
+        {
+          "id": "clc-stripe-connect",
+          "label": "Stripe Connect (marketplace)",
+          "url": "https://docs.stripe.com/connect"
+        },
+        {
+          "id": "clc-tailwind",
+          "label": "Tailwind Docs",
+          "url": "https://tailwindcss.com/docs"
+        }
+      ]
+    },
+    {
+      "id": "749913ad-05a6-40c5-b287-71bcb14ad6a3",
+      "title": "CLC Store · Ter · Exercícios I",
+      "notes": "Faça os 2 primeiros exercícios da semana, um por pomodoro.\nSe travar mais de 10 min, consulte a doc oficial (links no plano) e anote o link que resolveu.\nNada de copiar solução pronta: escreva o que tentou.",
+      "weekdays": [
+        2
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z",
+      "links": [
+        {
+          "id": "clc-react",
+          "label": "React Learn",
+          "url": "https://react.dev/learn"
+        },
+        {
+          "id": "clc-ts-handbook",
+          "label": "TypeScript Handbook",
+          "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
+        },
+        {
+          "id": "clc-ts-road",
+          "label": "Roadmap TypeScript",
+          "url": "https://roadmap.sh/typescript"
+        }
+      ]
+    },
+    {
+      "id": "ebc881e0-e345-44e7-a2c6-61233e6956c6",
+      "title": "CLC Store · Qua · Quebrar & consertar",
+      "notes": "Escolha algo que funcionou ontem e quebre de propósito: mude um tipo, remova uma validação, force um erro.\nLeia a mensagem de erro inteira e conserte.\nAnote: causa → sintoma → correção.",
+      "weekdays": [
+        3
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z",
+      "links": [
+        {
+          "id": "clc-devtools",
+          "label": "Chrome DevTools",
+          "url": "https://developer.chrome.com/docs/devtools/"
+        },
+        {
+          "id": "clc-owasp",
+          "label": "OWASP Top 10",
+          "url": "https://owasp.org/www-project-top-ten/"
+        },
+        {
+          "id": "clc-owasp-cheats",
+          "label": "OWASP Cheat Sheets",
+          "url": "https://cheatsheetseries.owasp.org/"
+        },
+        {
+          "id": "clc-ptsw",
+          "label": "PortSwigger Academy",
+          "url": "https://portswigger.net/web-security"
+        }
+      ]
+    },
+    {
+      "id": "7e6e6b82-b084-465d-9d86-59f555936d48",
+      "title": "CLC Store · Qui · Exercícios II + doc",
+      "notes": "Termine os exercícios restantes.\nPara cada um, explique em uma frase por que a solução funciona.\nDepois leia a seção correspondente da documentação e compare com o que fez.",
+      "weekdays": [
+        4
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z",
+      "links": [
+        {
+          "id": "clc-stripe-checkout",
+          "label": "Stripe Checkout",
+          "url": "https://docs.stripe.com/payments/checkout"
+        },
+        {
+          "id": "clc-stripe-webhooks",
+          "label": "Stripe Webhooks",
+          "url": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "id": "clc-firestore",
+          "label": "Firestore",
+          "url": "https://firebase.google.com/docs/firestore"
+        },
+        {
+          "id": "clc-authjs",
+          "label": "Auth.js (NextAuth)",
+          "url": "https://authjs.dev/"
+        }
+      ]
+    },
+    {
+      "id": "ef3f1a44-f8ec-4208-b44a-3189218f667b",
+      "title": "CLC Store · Sex · Revisão da semana",
+      "notes": "Refaça de memória um exercício da semana, sem olhar.\nDepois compare com a sua solução original e anote a diferença.\nO balanço da semana fica no fechamento do dia.",
+      "weekdays": [
+        5
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z",
+      "links": [
+        {
+          "id": "clc-next-learn",
+          "label": "Next.js Learn",
+          "url": "https://nextjs.org/learn"
+        },
+        {
+          "id": "clc-vitest",
+          "label": "Vitest",
+          "url": "https://vitest.dev/guide/"
+        },
+        {
+          "id": "clc-rtl",
+          "label": "Testing Library",
+          "url": "https://testing-library.com/docs/react-testing-library/intro/"
+        },
+        {
+          "id": "clc-feynman",
+          "label": "Técnica Feynman",
+          "url": "https://fs.blog/feynman-technique/"
+        }
+      ]
+    },
+    {
+      "id": "bcf4f287-9c20-4653-bc0c-aa21f8255751",
+      "title": "Fechamento · diário de estudo",
+      "notes": "Anote: o que estudei, o que travou, o que quero investigar amanhã.\nNa sexta, faça o balanço da semana e escolha o foco da próxima.",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "scheduledTime": "21:30",
+      "estimatedPomodoros": 1,
+      "active": true,
+      "createdAt": "2026-12-20T20:08:40.195Z"
+    },
+    {
+      "id": "f4a62607-2979-4b07-a11e-b5e75fc554f6",
+      "title": "IA · trilha de engenharia",
+      "notes": "Ative só quando for começar: a rotina do Beman não tem data de início.\nOrdem: 01 Base → 02 Escala → 03 Do zero → 04 Eficiência → 05 Alinhamento → 06 Agentes → 07 Produto.\nDetalhe, links e prática de cada módulo: docs/plano-ia.md.\nRitmo pensado: 2 pomodoros em seg/qua/sex.",
+      "weekdays": [
+        1,
+        3,
+        5
+      ],
+      "scheduledTime": "19:00",
+      "estimatedPomodoros": 2,
+      "active": false,
+      "createdAt": "2026-12-21T14:31:23.630Z",
+      "links": [
+        {
+          "id": "lnk-ia-road",
+          "label": "Roadmap AI Engineer",
+          "url": "https://roadmap.sh/ai-engineer"
+        },
+        {
+          "id": "lnk-ia-zth",
+          "label": "Karpathy · Zero to Hero",
+          "url": "https://karpathy.ai/zero-to-hero.html"
+        }
+      ]
+    },
+    {
+      "id": "a0be55cf-55a4-4bb6-8d47-f0962c82bb31",
+      "title": "Revisão · Estruturas de dados",
+      "notes": "1 pomodoro por semana para não enferrujar.\nAlterne: visualizar no VisuAlgo, revisar Big-O e resolver 1 problema no NeetCode.\nExplique em voz alta: qual estrutura, por que ela e o custo de cada operação.",
+      "weekdays": [
+        6
+      ],
+      "scheduledTime": "10:00",
+      "estimatedPomodoros": 1,
+      "active": true,
+      "createdAt": "2026-12-21T21:56:42.475Z",
+      "links": [
+        {
+          "id": "f1156488-f2a4-4fd4-bdea-42419eef836a",
+          "label": "Big-O Cheat Sheet",
+          "url": "https://www.bigocheatsheet.com/"
+        },
+        {
+          "id": "f5957f9f-1efb-481f-8e03-2a3716ef0dba",
+          "label": "VisuAlgo (visualizar)",
+          "url": "https://visualgo.net/en"
+        },
+        {
+          "id": "37eec34d-34c7-4936-b8b7-ae2d4d3eacb8",
+          "label": "NeetCode Roadmap (prática)",
+          "url": "https://neetcode.io/roadmap"
+        },
+        {
+          "id": "20b6c5e6-686d-4861-a589-25bf9679b43c",
+          "label": "W3Schools DSA",
+          "url": "https://www.w3schools.com/dsa/"
+        }
+      ]
+    },
+    {
+      "id": "39cc228d-58d4-4b2c-9e5e-ff021da65411",
+      "title": "Revisão · System patterns",
+      "notes": "1 pomodoro por semana.\nLeia 1 padrão (Refactoring Guru) ou 1 conceito do System Design Primer.\nResponda: que problema resolve, qual o tradeoff e onde isso aparece no CLC Store ou no Beman.",
+      "weekdays": [
+        0
+      ],
+      "scheduledTime": "10:00",
+      "estimatedPomodoros": 1,
+      "active": true,
+      "createdAt": "2026-12-21T21:56:42.475Z",
+      "links": [
+        {
+          "id": "d33db146-c8f9-49a6-bd73-7d1f76159229",
+          "label": "Roadmap System Design",
+          "url": "https://roadmap.sh/system-design"
+        },
+        {
+          "id": "5502309d-cdc4-4ef3-b8cd-bbe221a65a83",
+          "label": "Refactoring Guru · Design Patterns",
+          "url": "https://refactoring.guru/design-patterns"
+        },
+        {
+          "id": "0db16afd-dae2-422f-823d-2057d18dee4e",
+          "label": "System Design Primer",
+          "url": "https://github.com/donnemartin/system-design-primer"
+        },
+        {
+          "id": "e66a161b-8b06-4c03-8fcf-daf50cdfc37e",
+          "label": "Padrões de sistemas distribuídos (Fowler)",
+          "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/"
+        }
+      ]
+    }
+  ],
+  "dailyTasks": [
+    {
+      "id": "cc53a038-1e98-4e94-892e-e23ec588a14e",
+      "date": "2026-12-12",
+      "title": "Ler 20 paginas Mais esperto que o diabo",
+      "status": "done",
+      "completedAt": "2026-12-13T02:31:23.111Z",
+      "pomodorosDone": 1,
+      "routineItemId": "649e5ea8-3ea3-4c59-8d71-b0bc89984661",
+      "estimatedPomodoros": 4
+    },
+    {
+      "id": "7b3fe8c4-3969-4674-ba24-3054075b02bd",
+      "date": "2026-12-13",
+      "title": "Ler 20 paginas Mais esperto que o diabo",
+      "status": "skipped",
+      "pomodorosDone": 4,
+      "routineItemId": "649e5ea8-3ea3-4c59-8d71-b0bc89984661",
+      "estimatedPomodoros": 4
+    },
+    {
+      "id": "plano-estudo-2026-12-14-s1d1",
+      "date": "2026-12-14",
+      "title": "S1D1 · Monsai: camadas application/infrastructure + SQL SELECT",
+      "status": "skipped",
+      "pomodorosDone": 3,
+      "estimatedPomodoros": 3
+    },
+    {
+      "id": "plano-estudo-2026-12-15-s1d2",
+      "date": "2026-12-15",
+      "title": "S1D2 · Monsai: listener MQTT/QoS 1 + SQL filtros",
+      "status": "done",
+      "pomodorosDone": 3,
+      "estimatedPomodoros": 3,
+      "completedAt": "2026-12-15T23:19:37.865Z"
+    },
+    {
+      "id": "plano-estudo-2026-12-16-s1d3",
+      "date": "2026-12-16",
+      "title": "S1D3 · Monsai: filtro de segurança/JWT + SQL JOIN inner",
+      "status": "skipped",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3
+    },
+    {
+      "id": "plano-estudo-2026-12-17-s1d4",
+      "date": "2026-12-17",
+      "title": "S1D4 · Monsai: JPA (lazy/eager, @Transactional) + SQL JOIN left",
+      "status": "done",
+      "pomodorosDone": 3,
+      "estimatedPomodoros": 3,
+      "completedAt": "2026-12-18T02:22:01.891Z"
+    },
+    {
+      "id": "plano-estudo-2026-12-18-s1d5",
+      "date": "2026-12-18",
+      "title": "S1D5 · Monsai: erros, env e Streams/Optional + SQL revisão",
+      "status": "skipped",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3
+    },
+    {
+      "id": "plano-estudo-2026-12-19-s1d6",
+      "date": "2026-12-19",
+      "title": "S1D6 · Gravar 2 min: MQTT vs HTTP no Monsai",
+      "status": "skipped",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 2
+    },
+    {
+      "id": "plano-estudo-2026-12-21-s2d1",
+      "date": "2026-12-21",
+      "title": "S2D1 · Monsai: 1º teste JUnit (caminho feliz) + SQL GROUP BY",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2026-12-21-s2d1-l1",
+          "label": "JUnit 5 User Guide",
+          "url": "https://junit.org/junit5/docs/current/user-guide/"
+        },
+        {
+          "id": "plano-estudo-2026-12-21-s2d1-l2",
+          "label": "W3Schools SQL",
+          "url": "https://www.w3schools.com/sql/"
+        },
+        {
+          "id": "plano-estudo-2026-12-21-s2d1-l3",
+          "label": "SQLBolt (prática)",
+          "url": "https://sqlbolt.com/"
+        }
+      ]
+    },
+    {
+      "id": "plano-estudo-2026-12-22-s2d2",
+      "date": "2026-12-22",
+      "title": "S2D2 · Monsai: testes de erro e limite + SQL HAVING",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2026-12-22-s2d2-l1",
+          "label": "JUnit 5 User Guide",
+          "url": "https://junit.org/junit5/docs/current/user-guide/"
+        },
+        {
+          "id": "plano-estudo-2026-12-22-s2d2-l2",
+          "label": "W3Schools SQL",
+          "url": "https://www.w3schools.com/sql/"
+        },
+        {
+          "id": "plano-estudo-2026-12-22-s2d2-l3",
+          "label": "SQLBolt (prática)",
+          "url": "https://sqlbolt.com/"
+        }
+      ]
+    },
+    {
+      "id": "plano-estudo-2026-12-23-s2d3",
+      "date": "2026-12-23",
+      "title": "S2D3 · Monsai: Mockito (@Mock, @InjectMocks, verify) + SQL subquery",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2026-12-23-s2d3-l1",
+          "label": "Mockito",
+          "url": "https://site.mockito.org/"
+        },
+        {
+          "id": "plano-estudo-2026-12-23-s2d3-l2",
+          "label": "W3Schools SQL",
+          "url": "https://www.w3schools.com/sql/"
+        },
+        {
+          "id": "plano-estudo-2026-12-23-s2d3-l3",
+          "label": "SQLBolt (prática)",
+          "url": "https://sqlbolt.com/"
+        }
+      ]
+    },
+    {
+      "id": "plano-estudo-2026-12-24-s2d4",
+      "date": "2026-12-24",
+      "title": "S2D4 · Monsai: MockMvc (@WebMvcTest, @MockitoBean) + SQL índice",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2026-12-24-s2d4-l1",
+          "label": "Spring Testing (MockMvc)",
+          "url": "https://docs.spring.io/spring-framework/reference/testing.html"
+        },
+        {
+          "id": "plano-estudo-2026-12-24-s2d4-l2",
+          "label": "Spring Guides",
+          "url": "https://spring.io/guides"
+        },
+        {
+          "id": "plano-estudo-2026-12-24-s2d4-l3",
+          "label": "Use The Index, Luke (índices)",
+          "url": "https://use-the-index-luke.com/"
+        },
+        {
+          "id": "plano-estudo-2026-12-24-s2d4-l4",
+          "label": "PostgreSQL Tutorial",
+          "url": "https://www.postgresqltutorial.com/"
+        }
+      ]
+    },
+    {
+      "id": "plano-estudo-2026-12-26-s2d5",
+      "date": "2026-12-26",
+      "title": "S2D5 · Monsai: acesso sem autenticação + commit + SQL 3FN",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2026-12-26-s2d5-l1",
+          "label": "OWASP Top 10",
+          "url": "https://owasp.org/www-project-top-ten/"
+        },
+        {
+          "id": "plano-estudo-2026-12-26-s2d5-l2",
+          "label": "Pro Git (pt-BR)",
+          "url": "https://git-scm.com/book/pt-br/v2"
+        },
+        {
+          "id": "plano-estudo-2026-12-26-s2d5-l3",
+          "label": "Learn Git Branching (prática)",
+          "url": "https://learngitbranching.js.org/?locale=pt_BR"
+        },
+        {
+          "id": "plano-estudo-2026-12-26-s2d5-l4",
+          "label": "Normalização de dados",
+          "url": "https://en.wikipedia.org/wiki/Database_normalization"
+        },
+        {
+          "id": "plano-estudo-2026-12-26-s2d5-l5",
+          "label": "Roadmap SQL",
+          "url": "https://roadmap.sh/sql"
+        }
+      ]
+    },
+    {
+      "id": "plano-estudo-2026-12-26-s2d6",
+      "date": "2026-12-26",
+      "title": "S2D6 · Explicar um teste: o que prova e por que mock",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 2,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2026-12-26-s2d6-l1",
+          "label": "JUnit 5 User Guide",
+          "url": "https://junit.org/junit5/docs/current/user-guide/"
+        },
+        {
+          "id": "plano-estudo-2026-12-26-s2d6-l2",
+          "label": "Mockito",
+          "url": "https://site.mockito.org/"
+        },
+        {
+          "id": "plano-estudo-2026-12-26-s2d6-l3",
+          "label": "Técnica Feynman",
+          "url": "https://fs.blog/feynman-technique/"
+        }
+      ]
+    },
+    {
+      "id": "plano-estudo-2026-12-28-s3d1",
+      "date": "2026-12-28",
+      "title": "S3D1 · Beman: interface vs type, generic e strict + SQL travados",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2026-12-28-s3d1-l1",
+          "label": "Beman no GitHub",
+          "url": "https://github.com/allanlealluz/Beman"
+        },
+        {
+          "id": "plano-estudo-2026-12-28-s3d1-l2",
+          "label": "TS: Everyday Types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html"
+        },
+        {
+          "id": "plano-estudo-2026-12-28-s3d1-l3",
+          "label": "TS: Generics",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html"
+        },
+        {
+          "id": "plano-estudo-2026-12-28-s3d1-l4",
+          "label": "TS: strict",
+          "url": "https://www.typescriptlang.org/tsconfig/strict.html"
+        },
+        {
+          "id": "plano-estudo-2026-12-28-s3d1-l5",
+          "label": "PG Exercises (prática)",
+          "url": "https://pgexercises.com/"
+        },
+        {
+          "id": "plano-estudo-2026-12-28-s3d1-l6",
+          "label": "Roadmap SQL",
+          "url": "https://roadmap.sh/sql"
+        }
+      ]
+    },
+    {
+      "id": "plano-estudo-2026-12-29-s3d2",
+      "date": "2026-12-29",
+      "title": "S3D2 · Beman: Zustand tipado, timer e RLS + SQL travados",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2026-12-29-s3d2-l1",
+          "label": "Beman no GitHub",
+          "url": "https://github.com/allanlealluz/Beman"
+        },
+        {
+          "id": "plano-estudo-2026-12-29-s3d2-l2",
+          "label": "Zustand Docs",
+          "url": "https://zustand.docs.pmnd.rs/"
+        },
+        {
+          "id": "plano-estudo-2026-12-29-s3d2-l3",
+          "label": "React: sincronizar com Effects",
+          "url": "https://react.dev/learn/synchronizing-with-effects"
+        },
+        {
+          "id": "plano-estudo-2026-12-29-s3d2-l4",
+          "label": "Supabase: RLS",
+          "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+        },
+        {
+          "id": "plano-estudo-2026-12-29-s3d2-l5",
+          "label": "PG Exercises (prática)",
+          "url": "https://pgexercises.com/"
+        },
+        {
+          "id": "plano-estudo-2026-12-29-s3d2-l6",
+          "label": "Roadmap SQL",
+          "url": "https://roadmap.sh/sql"
+        }
+      ]
+    },
+    {
+      "id": "plano-estudo-2026-12-30-s3d3",
+      "date": "2026-12-30",
+      "title": "S3D3 · Beman: mudança pequena sem IA + SQL travados",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2026-12-30-s3d3-l1",
+          "label": "Beman no GitHub",
+          "url": "https://github.com/allanlealluz/Beman"
+        },
+        {
+          "id": "plano-estudo-2026-12-30-s3d3-l2",
+          "label": "PG Exercises (prática)",
+          "url": "https://pgexercises.com/"
+        },
+        {
+          "id": "plano-estudo-2026-12-30-s3d3-l3",
+          "label": "Roadmap SQL",
+          "url": "https://roadmap.sh/sql"
+        }
+      ]
+    },
+    {
+      "id": "plano-estudo-2026-12-31-s3d4",
+      "date": "2026-12-31",
+      "title": "S3D4 · Git: branch, merge vs rebase, PR e conflito + SQL travados",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2026-12-31-s3d4-l1",
+          "label": "Pro Git (pt-BR)",
+          "url": "https://git-scm.com/book/pt-br/v2"
+        },
+        {
+          "id": "plano-estudo-2026-12-31-s3d4-l2",
+          "label": "Learn Git Branching (prática)",
+          "url": "https://learngitbranching.js.org/?locale=pt_BR"
+        },
+        {
+          "id": "plano-estudo-2026-12-31-s3d4-l3",
+          "label": "Merge vs Rebase",
+          "url": "https://www.atlassian.com/git/tutorials/merging-vs-rebasing"
+        },
+        {
+          "id": "plano-estudo-2026-12-31-s3d4-l4",
+          "label": "PG Exercises (prática)",
+          "url": "https://pgexercises.com/"
+        },
+        {
+          "id": "plano-estudo-2026-12-31-s3d4-l5",
+          "label": "Roadmap SQL",
+          "url": "https://roadmap.sh/sql"
+        }
+      ]
+    },
+    {
+      "id": "plano-estudo-2027-01-02-s3d5",
+      "date": "2027-01-02",
+      "title": "S3D5 · Docker: Postgres com volume + SQL exercícios travados",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2027-01-02-s3d5-l1",
+          "label": "Docker Get Started",
+          "url": "https://docs.docker.com/get-started/"
+        },
+        {
+          "id": "plano-estudo-2027-01-02-s3d5-l2",
+          "label": "Roadmap Docker",
+          "url": "https://roadmap.sh/docker"
+        },
+        {
+          "id": "plano-estudo-2027-01-02-s3d5-l3",
+          "label": "PG Exercises (prática)",
+          "url": "https://pgexercises.com/"
+        },
+        {
+          "id": "plano-estudo-2027-01-02-s3d5-l4",
+          "label": "Roadmap SQL",
+          "url": "https://roadmap.sh/sql"
+        }
+      ]
+    },
+    {
+      "id": "plano-estudo-2027-01-02-s3d6",
+      "date": "2027-01-02",
+      "title": "S3D6 · Gravar 2 min: explicar o Beman",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 2,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "plano-estudo-2027-01-02-s3d6-l1",
+          "label": "Técnica Feynman",
+          "url": "https://fs.blog/feynman-technique/"
+        },
+        {
+          "id": "plano-estudo-2027-01-02-s3d6-l2",
+          "label": "Beman no GitHub",
+          "url": "https://github.com/allanlealluz/Beman"
+        }
+      ]
+    },
+    {
+      "id": "pe-1412-s1d1",
+      "date": "2026-12-14",
+      "title": "S1D1 · Camadas application/infrastructure + SQL SELECT",
+      "pomodoros": 3,
+      "status": "skipped"
+    },
+    {
+      "id": "pe-1512-s1d2",
+      "date": "2026-12-15",
+      "title": "S1D2 · MQTT/QoS 1 + SQL filtros",
+      "pomodoros": 3,
+      "status": "skipped"
+    },
+    {
+      "id": "pe-3012-s3d3",
+      "date": "2026-12-30",
+      "title": "S3D3 · Mudança pequena sem IA + SQL travados",
+      "pomodoros": 3,
+      "scheduledTime": "20:00",
+      "links": [
+        {
+          "id": "pe-3012-s3d3-l1",
+          "label": "PG Exercises (prática)",
+          "url": "https://pgexercises.com/"
+        },
+        {
+          "id": "pe-3012-s3d3-l2",
+          "label": "Roadmap SQL",
+          "url": "https://roadmap.sh/sql"
+        }
+      ]
+    },
+    {
+      "id": "115ccafc-4d61-48e3-b907-da2c708daa25",
+      "routineItemId": "649e5ea8-3ea3-4c59-8d71-b0bc89984661",
+      "date": "2026-12-14",
+      "title": "Ler 20 paginas Mais esperto que o diabo",
+      "status": "pending",
+      "pomodorosDone": 1,
+      "estimatedPomodoros": 4
+    },
+    {
+      "id": "9cb28ab3-f411-4055-970a-27dc82a468af",
+      "routineItemId": "649e5ea8-3ea3-4c59-8d71-b0bc89984661",
+      "date": "2026-12-15",
+      "title": "Ler 20 paginas Mais esperto que o diabo",
+      "status": "done",
+      "pomodorosDone": 4,
+      "estimatedPomodoros": 4,
+      "completedAt": "2026-12-15T17:01:21.038Z"
+    },
+    {
+      "id": "c5715907-fcc9-4431-8121-b47e139781b8",
+      "routineItemId": "649e5ea8-3ea3-4c59-8d71-b0bc89984661",
+      "date": "2026-12-16",
+      "title": "Ler 20 paginas Mais esperto que o diabo",
+      "status": "done",
+      "pomodorosDone": 4,
+      "estimatedPomodoros": 4,
+      "completedAt": "2026-12-17T01:27:15.466Z"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-04-s1d1",
+      "date": "2027-01-04",
+      "title": "S1D1 · Java: classes, herança e coleções + Git: branch e merge",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-04-s1d1-l1",
+          "label": "Roadmap.sh — Java",
+          "url": "https://roadmap.sh/java"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-04-s1d1-l2",
+          "label": "Dev.java — Aprender Java",
+          "url": "https://dev.java/learn/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-04-s1d1-l3",
+          "label": "Roadmap.sh — Git & GitHub",
+          "url": "https://roadmap.sh/git-github"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-04-s1d1-l4",
+          "label": "Pro Git (pt-BR)",
+          "url": "https://git-scm.com/book/pt-br/v2"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-04-s1d1-l5",
+          "label": "Learn Git Branching (prática)",
+          "url": "https://learngitbranching.js.org/?locale=pt_BR"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-05-s1d2",
+      "date": "2027-01-05",
+      "title": "S1D2 · JavaScript moderno + Python: ambiente, tipos e funções",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-05-s1d2-l1",
+          "label": "Roadmap.sh — JavaScript",
+          "url": "https://roadmap.sh/javascript"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-05-s1d2-l2",
+          "label": "JavaScript.info",
+          "url": "https://javascript.info/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-05-s1d2-l3",
+          "label": "Roadmap.sh — Python",
+          "url": "https://roadmap.sh/python"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-05-s1d2-l4",
+          "label": "Python — Tutorial oficial",
+          "url": "https://docs.python.org/3/tutorial/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-05-s1d2-l5",
+          "label": "Python Tutorial (pt-BR)",
+          "url": "https://docs.python.org/pt-br/3/tutorial/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-06-s1d3",
+      "date": "2027-01-06",
+      "title": "S1D3 · Spring Boot: primeiro REST + Docker: imagens e containers",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-06-s1d3-l1",
+          "label": "Roadmap.sh — Spring Boot",
+          "url": "https://roadmap.sh/spring-boot"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-06-s1d3-l2",
+          "label": "Spring — Guia: REST service",
+          "url": "https://spring.io/guides/gs/rest-service/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-06-s1d3-l3",
+          "label": "Roadmap.sh — Docker",
+          "url": "https://roadmap.sh/docker"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-06-s1d3-l4",
+          "label": "Docker — Get started",
+          "url": "https://docs.docker.com/get-started/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-06-s1d3-l5",
+          "label": "Spring Guides",
+          "url": "https://spring.io/guides"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-07-s1d4",
+      "date": "2027-01-07",
+      "title": "S1D4 · React: componentes e JSX + SQL: SELECT, WHERE e ORDER BY",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-07-s1d4-l1",
+          "label": "Roadmap.sh — React",
+          "url": "https://roadmap.sh/react"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-07-s1d4-l2",
+          "label": "React — Aprenda React",
+          "url": "https://react.dev/learn"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-07-s1d4-l3",
+          "label": "Roadmap.sh — SQL",
+          "url": "https://roadmap.sh/sql"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-07-s1d4-l4",
+          "label": "SQLBolt — Exercícios interativos",
+          "url": "https://sqlbolt.com/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-07-s1d4-l5",
+          "label": "W3Schools SQL",
+          "url": "https://www.w3schools.com/sql/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-08-s1d5",
+      "date": "2027-01-08",
+      "title": "S1D5 · Java: exceções e streams + Cyber: HTTP e superfície de ataque",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-08-s1d5-l1",
+          "label": "Roadmap.sh — Java",
+          "url": "https://roadmap.sh/java"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-08-s1d5-l2",
+          "label": "Dev.java — Aprender Java",
+          "url": "https://dev.java/learn/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-08-s1d5-l3",
+          "label": "Roadmap.sh — Cyber Security",
+          "url": "https://roadmap.sh/cyber-security"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-08-s1d5-l4",
+          "label": "PortSwigger — Web Security Academy",
+          "url": "https://portswigger.net/web-security"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-08-s1d5-l5",
+          "label": "OWASP Top 10",
+          "url": "https://owasp.org/www-project-top-ten/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-08-s1d5-l6",
+          "label": "MDN: HTTP",
+          "url": "https://developer.mozilla.org/pt-BR/docs/Web/HTTP"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-09-s1d6",
+      "date": "2027-01-09",
+      "title": "S1D6 · Revisão: marcar progresso nos roadmaps e gravar resumo da semana",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 2,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-09-s1d6-l1",
+          "label": "Roadmap.sh — Frontend",
+          "url": "https://roadmap.sh/frontend"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-09-s1d6-l2",
+          "label": "Roadmap.sh — Backend",
+          "url": "https://roadmap.sh/backend"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-09-s1d6-l3",
+          "label": "Roadmap.sh — Python",
+          "url": "https://roadmap.sh/python"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-09-s1d6-l4",
+          "label": "Roadmap.sh — Docker",
+          "url": "https://roadmap.sh/docker"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-09-s1d6-l5",
+          "label": "Roadmap.sh — Cyber Security",
+          "url": "https://roadmap.sh/cyber-security"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-09-s1d6-l6",
+          "label": "Técnica Feynman",
+          "url": "https://fs.blog/feynman-technique/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-09-s1d6-l7",
+          "label": "roadmap.sh",
+          "url": "https://roadmap.sh/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-11-s2d1",
+      "date": "2027-01-11",
+      "title": "S2D1 · Java: interfaces, generics e Optional + SQL: JOINs",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-11-s2d1-l1",
+          "label": "Roadmap.sh — Java",
+          "url": "https://roadmap.sh/java"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-11-s2d1-l2",
+          "label": "Dev.java — Aprender Java",
+          "url": "https://dev.java/learn/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-11-s2d1-l3",
+          "label": "Roadmap.sh — SQL",
+          "url": "https://roadmap.sh/sql"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-11-s2d1-l4",
+          "label": "SQLBolt — Exercícios interativos",
+          "url": "https://sqlbolt.com/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-11-s2d1-l5",
+          "label": "W3Schools SQL",
+          "url": "https://www.w3schools.com/sql/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-12-s2d2",
+      "date": "2027-01-12",
+      "title": "S2D2 · Python: coleções e compreensões + IA: mapa do AI Engineer",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-12-s2d2-l1",
+          "label": "Roadmap.sh — Python",
+          "url": "https://roadmap.sh/python"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-12-s2d2-l2",
+          "label": "Python — Tutorial oficial",
+          "url": "https://docs.python.org/3/tutorial/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-12-s2d2-l3",
+          "label": "Roadmap.sh — AI Engineer",
+          "url": "https://roadmap.sh/ai-engineer"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-12-s2d2-l4",
+          "label": "Hugging Face — Learn",
+          "url": "https://huggingface.co/learn"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-12-s2d2-l5",
+          "label": "Python Tutorial (pt-BR)",
+          "url": "https://docs.python.org/pt-br/3/tutorial/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-13-s2d3",
+      "date": "2027-01-13",
+      "title": "S2D3 · Spring: camadas e injeção de dependência + Docker: Dockerfile",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-13-s2d3-l1",
+          "label": "Roadmap.sh — Spring Boot",
+          "url": "https://roadmap.sh/spring-boot"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-13-s2d3-l2",
+          "label": "Spring — Guia: REST service",
+          "url": "https://spring.io/guides/gs/rest-service/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-13-s2d3-l3",
+          "label": "Roadmap.sh — Docker",
+          "url": "https://roadmap.sh/docker"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-13-s2d3-l4",
+          "label": "Docker — Get started",
+          "url": "https://docs.docker.com/get-started/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-13-s2d3-l5",
+          "label": "Spring Guides",
+          "url": "https://spring.io/guides"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-14-s2d4",
+      "date": "2027-01-14",
+      "title": "S2D4 · React: estado, eventos e efeitos + SQL: GROUP BY e HAVING",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-14-s2d4-l1",
+          "label": "Roadmap.sh — React",
+          "url": "https://roadmap.sh/react"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-14-s2d4-l2",
+          "label": "React — Aprenda React",
+          "url": "https://react.dev/learn"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-14-s2d4-l3",
+          "label": "Roadmap.sh — SQL",
+          "url": "https://roadmap.sh/sql"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-14-s2d4-l4",
+          "label": "PostgreSQL — Tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-14-s2d4-l5",
+          "label": "W3Schools SQL",
+          "url": "https://www.w3schools.com/sql/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-14-s2d4-l6",
+          "label": "SQLBolt (prática)",
+          "url": "https://sqlbolt.com/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-15-s2d5",
+      "date": "2027-01-15",
+      "title": "S2D5 · Frontend: HTML semântico, CSS e acessibilidade + JS: fetch",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-15-s2d5-l1",
+          "label": "Roadmap.sh — Frontend",
+          "url": "https://roadmap.sh/frontend"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-15-s2d5-l2",
+          "label": "Roadmap.sh — JavaScript",
+          "url": "https://roadmap.sh/javascript"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-15-s2d5-l3",
+          "label": "MDN — Guia de JavaScript",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-15-s2d5-l4",
+          "label": "JavaScript.info",
+          "url": "https://javascript.info/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-15-s2d5-l5",
+          "label": "MDN HTML",
+          "url": "https://developer.mozilla.org/pt-BR/docs/Web/HTML"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-15-s2d5-l6",
+          "label": "MDN CSS",
+          "url": "https://developer.mozilla.org/pt-BR/docs/Web/CSS"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-15-s2d5-l7",
+          "label": "web.dev: Acessibilidade",
+          "url": "https://web.dev/learn/accessibility/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-15-s2d5-l8",
+          "label": "MDN: usando fetch",
+          "url": "https://developer.mozilla.org/pt-BR/docs/Web/API/Fetch_API/Using_Fetch"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-16-s2d6",
+      "date": "2027-01-16",
+      "title": "S2D6 · Cyber: OWASP Top 10 + lab de SQL Injection no PortSwigger",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 2,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-16-s2d6-l1",
+          "label": "Roadmap.sh — Cyber Security",
+          "url": "https://roadmap.sh/cyber-security"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-16-s2d6-l2",
+          "label": "OWASP Top 10",
+          "url": "https://owasp.org/www-project-top-ten/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-16-s2d6-l3",
+          "label": "PortSwigger — SQL Injection",
+          "url": "https://portswigger.net/web-security/sql-injection"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-16-s2d6-l4",
+          "label": "W3Schools SQL",
+          "url": "https://www.w3schools.com/sql/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-16-s2d6-l5",
+          "label": "SQLBolt (prática)",
+          "url": "https://sqlbolt.com/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-18-s3d1",
+      "date": "2027-01-18",
+      "title": "S3D1 · Spring Data JPA + SQL: chaves, relacionamentos e índices",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-18-s3d1-l1",
+          "label": "Roadmap.sh — Spring Boot",
+          "url": "https://roadmap.sh/spring-boot"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-18-s3d1-l2",
+          "label": "Spring — Guia: Spring Data JPA",
+          "url": "https://spring.io/guides/gs/accessing-data-jpa/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-18-s3d1-l3",
+          "label": "Roadmap.sh — SQL",
+          "url": "https://roadmap.sh/sql"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-18-s3d1-l4",
+          "label": "PostgreSQL — Tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-18-s3d1-l5",
+          "label": "Spring Guides",
+          "url": "https://spring.io/guides"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-18-s3d1-l6",
+          "label": "Use The Index, Luke (índices)",
+          "url": "https://use-the-index-luke.com/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-18-s3d1-l7",
+          "label": "PostgreSQL Tutorial",
+          "url": "https://www.postgresqltutorial.com/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-19-s3d2",
+      "date": "2027-01-19",
+      "title": "S3D2 · Python/FastAPI: primeira API + Docker Compose com Postgres",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-19-s3d2-l1",
+          "label": "Roadmap.sh — Python",
+          "url": "https://roadmap.sh/python"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-19-s3d2-l2",
+          "label": "FastAPI — Tutorial",
+          "url": "https://fastapi.tiangolo.com/tutorial/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-19-s3d2-l3",
+          "label": "Roadmap.sh — Docker",
+          "url": "https://roadmap.sh/docker"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-19-s3d2-l4",
+          "label": "Docker Compose — Documentação",
+          "url": "https://docs.docker.com/compose/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-19-s3d2-l5",
+          "label": "Python Tutorial (pt-BR)",
+          "url": "https://docs.python.org/pt-br/3/tutorial/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-19-s3d2-l6",
+          "label": "Docker Get Started",
+          "url": "https://docs.docker.com/get-started/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-20-s3d3",
+      "date": "2027-01-20",
+      "title": "S3D3 · React: formulários e consumo de API + Git: rebase e conflitos",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-20-s3d3-l1",
+          "label": "Roadmap.sh — React",
+          "url": "https://roadmap.sh/react"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-20-s3d3-l2",
+          "label": "React — Aprenda React",
+          "url": "https://react.dev/learn"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-20-s3d3-l3",
+          "label": "Roadmap.sh — Git & GitHub",
+          "url": "https://roadmap.sh/git-github"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-20-s3d3-l4",
+          "label": "Pro Git (pt-BR)",
+          "url": "https://git-scm.com/book/pt-br/v2"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-20-s3d3-l5",
+          "label": "Learn Git Branching (prática)",
+          "url": "https://learngitbranching.js.org/?locale=pt_BR"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-20-s3d3-l6",
+          "label": "Merge vs Rebase",
+          "url": "https://www.atlassian.com/git/tutorials/merging-vs-rebasing"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-21-s3d4",
+      "date": "2027-01-21",
+      "title": "S3D4 · Spring: validação, DTOs e erros + Cyber: autenticação e JWT",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-21-s3d4-l1",
+          "label": "Roadmap.sh — Spring Boot",
+          "url": "https://roadmap.sh/spring-boot"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-21-s3d4-l2",
+          "label": "Spring — Guia: validação",
+          "url": "https://spring.io/guides/gs/validating-form-input/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-21-s3d4-l3",
+          "label": "Roadmap.sh — Cyber Security",
+          "url": "https://roadmap.sh/cyber-security"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-21-s3d4-l4",
+          "label": "PortSwigger — Authentication",
+          "url": "https://portswigger.net/web-security/authentication"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-21-s3d4-l5",
+          "label": "Spring Guides",
+          "url": "https://spring.io/guides"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-21-s3d4-l6",
+          "label": "OWASP Top 10",
+          "url": "https://owasp.org/www-project-top-ten/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-21-s3d4-l7",
+          "label": "JWT: introdução",
+          "url": "https://jwt.io/introduction"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-22-s3d5",
+      "date": "2027-01-22",
+      "title": "S3D5 · IA: APIs de LLM, prompts e limites + Python: requisições HTTP",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-22-s3d5-l1",
+          "label": "Roadmap.sh — AI Engineer",
+          "url": "https://roadmap.sh/ai-engineer"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-22-s3d5-l2",
+          "label": "Hugging Face — Learn",
+          "url": "https://huggingface.co/learn"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-22-s3d5-l3",
+          "label": "Roadmap.sh — Python",
+          "url": "https://roadmap.sh/python"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-22-s3d5-l4",
+          "label": "Python — Tutorial oficial",
+          "url": "https://docs.python.org/3/tutorial/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-22-s3d5-l5",
+          "label": "OpenAI: prompt engineering",
+          "url": "https://platform.openai.com/docs/guides/prompt-engineering"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-22-s3d5-l6",
+          "label": "Python Tutorial (pt-BR)",
+          "url": "https://docs.python.org/pt-br/3/tutorial/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-23-s3d6",
+      "date": "2027-01-23",
+      "title": "S3D6 · Revisão: subir front, API e banco com Docker e gravar o fluxo",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 2,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-23-s3d6-l1",
+          "label": "Roadmap.sh — Docker",
+          "url": "https://roadmap.sh/docker"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-23-s3d6-l2",
+          "label": "Docker Compose — Documentação",
+          "url": "https://docs.docker.com/compose/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-23-s3d6-l3",
+          "label": "Roadmap.sh — Backend",
+          "url": "https://roadmap.sh/backend"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-23-s3d6-l4",
+          "label": "Roadmap.sh — Frontend",
+          "url": "https://roadmap.sh/frontend"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-23-s3d6-l5",
+          "label": "Técnica Feynman",
+          "url": "https://fs.blog/feynman-technique/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-23-s3d6-l6",
+          "label": "Docker Get Started",
+          "url": "https://docs.docker.com/get-started/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-25-s4d1",
+      "date": "2027-01-25",
+      "title": "S4D1 · Spring Security: autenticação básica + Cyber: XSS e CSRF",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-25-s4d1-l1",
+          "label": "Roadmap.sh — Spring Boot",
+          "url": "https://roadmap.sh/spring-boot"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-25-s4d1-l2",
+          "label": "Spring — Guia: securing web",
+          "url": "https://spring.io/guides/gs/securing-web/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-25-s4d1-l3",
+          "label": "Roadmap.sh — Cyber Security",
+          "url": "https://roadmap.sh/cyber-security"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-25-s4d1-l4",
+          "label": "PortSwigger — XSS",
+          "url": "https://portswigger.net/web-security/cross-site-scripting"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-25-s4d1-l5",
+          "label": "PortSwigger — CSRF",
+          "url": "https://portswigger.net/web-security/csrf"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-25-s4d1-l6",
+          "label": "Spring Guides",
+          "url": "https://spring.io/guides"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-25-s4d1-l7",
+          "label": "OWASP Top 10",
+          "url": "https://owasp.org/www-project-top-ten/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-26-s4d2",
+      "date": "2027-01-26",
+      "title": "S4D2 · Java: testes com JUnit 5 e Mockito + SQL: EXPLAIN e índices",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-26-s4d2-l1",
+          "label": "Roadmap.sh — Java",
+          "url": "https://roadmap.sh/java"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-26-s4d2-l2",
+          "label": "Dev.java — Aprender Java",
+          "url": "https://dev.java/learn/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-26-s4d2-l3",
+          "label": "Roadmap.sh — SQL",
+          "url": "https://roadmap.sh/sql"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-26-s4d2-l4",
+          "label": "PostgreSQL — Tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-26-s4d2-l5",
+          "label": "JUnit 5 User Guide",
+          "url": "https://junit.org/junit5/docs/current/user-guide/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-26-s4d2-l6",
+          "label": "Mockito",
+          "url": "https://site.mockito.org/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-26-s4d2-l7",
+          "label": "Use The Index, Luke (índices)",
+          "url": "https://use-the-index-luke.com/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-26-s4d2-l8",
+          "label": "PostgreSQL Tutorial",
+          "url": "https://www.postgresqltutorial.com/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-27-s4d3",
+      "date": "2027-01-27",
+      "title": "S4D3 · React: rotas e estado + JavaScript: async/await e erros",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-27-s4d3-l1",
+          "label": "Roadmap.sh — React",
+          "url": "https://roadmap.sh/react"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-27-s4d3-l2",
+          "label": "React — Aprenda React",
+          "url": "https://react.dev/learn"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-27-s4d3-l3",
+          "label": "Roadmap.sh — JavaScript",
+          "url": "https://roadmap.sh/javascript"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-27-s4d3-l4",
+          "label": "JavaScript.info",
+          "url": "https://javascript.info/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-28-s4d4",
+      "date": "2027-01-28",
+      "title": "S4D4 · Docker: multi-stage, volumes e variáveis + Spring: profiles",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-28-s4d4-l1",
+          "label": "Roadmap.sh — Docker",
+          "url": "https://roadmap.sh/docker"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-28-s4d4-l2",
+          "label": "Docker — Get started",
+          "url": "https://docs.docker.com/get-started/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-28-s4d4-l3",
+          "label": "Roadmap.sh — Spring Boot",
+          "url": "https://roadmap.sh/spring-boot"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-28-s4d4-l4",
+          "label": "Spring Boot — Documentação",
+          "url": "https://docs.spring.io/spring-boot/index.html"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-28-s4d4-l5",
+          "label": "Spring Guides",
+          "url": "https://spring.io/guides"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-29-s4d5",
+      "date": "2027-01-29",
+      "title": "S4D5 · IA: embeddings e RAG básico + Python: organizar um serviço",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-29-s4d5-l1",
+          "label": "Roadmap.sh — AI Engineer",
+          "url": "https://roadmap.sh/ai-engineer"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-29-s4d5-l2",
+          "label": "Hugging Face — Learn",
+          "url": "https://huggingface.co/learn"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-29-s4d5-l3",
+          "label": "Roadmap.sh — Python",
+          "url": "https://roadmap.sh/python"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-29-s4d5-l4",
+          "label": "FastAPI — Tutorial",
+          "url": "https://fastapi.tiangolo.com/tutorial/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-29-s4d5-l5",
+          "label": "OpenAI: embeddings",
+          "url": "https://platform.openai.com/docs/guides/embeddings"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-29-s4d5-l6",
+          "label": "LangChain: RAG tutorial",
+          "url": "https://python.langchain.com/docs/tutorials/rag/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-29-s4d5-l7",
+          "label": "Python Tutorial (pt-BR)",
+          "url": "https://docs.python.org/pt-br/3/tutorial/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-01-30-s4d6",
+      "date": "2027-01-30",
+      "title": "S4D6 · Cyber: CORS, headers e controle de acesso + gravação da revisão",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 2,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-01-30-s4d6-l1",
+          "label": "Roadmap.sh — Cyber Security",
+          "url": "https://roadmap.sh/cyber-security"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-30-s4d6-l2",
+          "label": "OWASP Top 10",
+          "url": "https://owasp.org/www-project-top-ten/"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-30-s4d6-l3",
+          "label": "PortSwigger — CORS",
+          "url": "https://portswigger.net/web-security/cors"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-30-s4d6-l4",
+          "label": "PortSwigger — Access control",
+          "url": "https://portswigger.net/web-security/access-control"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-30-s4d6-l5",
+          "label": "MDN: CORS",
+          "url": "https://developer.mozilla.org/pt-BR/docs/Web/HTTP/CORS"
+        },
+        {
+          "id": "trilha-roadmap-2027-01-30-s4d6-l6",
+          "label": "Técnica Feynman",
+          "url": "https://fs.blog/feynman-technique/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-02-01-s5d1",
+      "date": "2027-02-01",
+      "title": "S5D1 · Projeto backend: API Spring Boot com JPA, validação e testes",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-02-01-s5d1-l1",
+          "label": "Roadmap.sh — Backend",
+          "url": "https://roadmap.sh/backend"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-01-s5d1-l2",
+          "label": "Roadmap.sh — Spring Boot",
+          "url": "https://roadmap.sh/spring-boot"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-01-s5d1-l3",
+          "label": "Spring — Guia: Spring Data JPA",
+          "url": "https://spring.io/guides/gs/accessing-data-jpa/"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-01-s5d1-l4",
+          "label": "Spring — Guia: testes web",
+          "url": "https://spring.io/guides/gs/testing-web/"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-01-s5d1-l5",
+          "label": "Spring Guides",
+          "url": "https://spring.io/guides"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-01-s5d1-l6",
+          "label": "JUnit 5 User Guide",
+          "url": "https://junit.org/junit5/docs/current/user-guide/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-02-02-s5d2",
+      "date": "2027-02-02",
+      "title": "S5D2 · Projeto frontend: tela React consumindo API com loading e erro",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-02-02-s5d2-l1",
+          "label": "Roadmap.sh — Frontend",
+          "url": "https://roadmap.sh/frontend"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-02-s5d2-l2",
+          "label": "Roadmap.sh — React",
+          "url": "https://roadmap.sh/react"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-02-s5d2-l3",
+          "label": "React — Aprenda React",
+          "url": "https://react.dev/learn"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-02-03-s5d3",
+      "date": "2027-02-03",
+      "title": "S5D3 · Python + IA: endpoint FastAPI para resumir ou classificar textos",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-02-03-s5d3-l1",
+          "label": "Roadmap.sh — Python",
+          "url": "https://roadmap.sh/python"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-03-s5d3-l2",
+          "label": "Roadmap.sh — AI Engineer",
+          "url": "https://roadmap.sh/ai-engineer"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-03-s5d3-l3",
+          "label": "FastAPI — Tutorial",
+          "url": "https://fastapi.tiangolo.com/tutorial/"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-03-s5d3-l4",
+          "label": "Hugging Face — Learn",
+          "url": "https://huggingface.co/learn"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-03-s5d3-l5",
+          "label": "Python Tutorial (pt-BR)",
+          "url": "https://docs.python.org/pt-br/3/tutorial/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-02-04-s5d4",
+      "date": "2027-02-04",
+      "title": "S5D4 · Docker + deploy: dockerizar o projeto e documentar variáveis",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-02-04-s5d4-l1",
+          "label": "Roadmap.sh — Docker",
+          "url": "https://roadmap.sh/docker"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-04-s5d4-l2",
+          "label": "Docker Compose — Documentação",
+          "url": "https://docs.docker.com/compose/"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-04-s5d4-l3",
+          "label": "Roadmap.sh — DevOps",
+          "url": "https://roadmap.sh/devops"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-04-s5d4-l4",
+          "label": "Docker Get Started",
+          "url": "https://docs.docker.com/get-started/"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-02-05-s5d5",
+      "date": "2027-02-05",
+      "title": "S5D5 · Segurança: checklist OWASP no projeto + Git: README e commits",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 3,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-02-05-s5d5-l1",
+          "label": "Roadmap.sh — Cyber Security",
+          "url": "https://roadmap.sh/cyber-security"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-05-s5d5-l2",
+          "label": "OWASP Top 10",
+          "url": "https://owasp.org/www-project-top-ten/"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-05-s5d5-l3",
+          "label": "PortSwigger — Web Security Academy",
+          "url": "https://portswigger.net/web-security"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-05-s5d5-l4",
+          "label": "Roadmap.sh — Git & GitHub",
+          "url": "https://roadmap.sh/git-github"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-05-s5d5-l5",
+          "label": "Pro Git (pt-BR)",
+          "url": "https://git-scm.com/book/pt-br/v2"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-05-s5d5-l6",
+          "label": "Learn Git Branching (prática)",
+          "url": "https://learngitbranching.js.org/?locale=pt_BR"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-05-s5d5-l7",
+          "label": "GitHub: README",
+          "url": "https://docs.github.com/pt/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "trilha-roadmap-2027-02-06-s5d6",
+      "date": "2027-02-06",
+      "title": "S5D6 · Fechamento: gravar demo do projeto e escolher próximos nós",
+      "status": "pending",
+      "pomodorosDone": 0,
+      "estimatedPomodoros": 2,
+      "links": [
+        {
+          "id": "trilha-roadmap-2027-02-06-s5d6-l1",
+          "label": "Roadmap.sh — Frontend",
+          "url": "https://roadmap.sh/frontend"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-06-s5d6-l2",
+          "label": "Roadmap.sh — Backend",
+          "url": "https://roadmap.sh/backend"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-06-s5d6-l3",
+          "label": "Roadmap.sh — Python",
+          "url": "https://roadmap.sh/python"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-06-s5d6-l4",
+          "label": "Roadmap.sh — Cyber Security",
+          "url": "https://roadmap.sh/cyber-security"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-06-s5d6-l5",
+          "label": "Roadmap.sh — AI Engineer",
+          "url": "https://roadmap.sh/ai-engineer"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-06-s5d6-l6",
+          "label": "Técnica Feynman",
+          "url": "https://fs.blog/feynman-technique/"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-06-s5d6-l7",
+          "label": "Pro Git (pt-BR)",
+          "url": "https://git-scm.com/book/pt-br/v2"
+        },
+        {
+          "id": "trilha-roadmap-2027-02-06-s5d6-l8",
+          "label": "Learn Git Branching (prática)",
+          "url": "https://learngitbranching.js.org/?locale=pt_BR"
+        }
+      ],
+      "scheduledTime": "20:00"
+    },
+    {
+      "id": "bbbd9656-dbfc-4931-b57c-0905962d0f63",
+      "routineItemId": "649e5ea8-3ea3-4c59-8d71-b0bc89984661",
+      "date": "2026-12-17",
+      "title": "Ler 20 paginas Mais esperto que o diabo",
+      "status": "done",
+      "pomodorosDone": 4,
+      "estimatedPomodoros": 4,
+      "completedAt": "2026-12-18T02:55:20.451Z"
+    },
+    {
+      "id": "9715ccc2-6e2e-4260-aee2-4ddf9d50d3d3",
+      "routineItemId": "649e5ea8-3ea3-4c59-8d71-b0bc89984661",
+      "date": "2026-12-18",
+      "title": "Ler 20 paginas Mais esperto que o diabo",
+      "status": "done",
+      "pomodorosDone": 4,
+      "estimatedPomodoros": 4,
+      "completedAt": "2026-12-19T00:07:54.072Z"
+    },
+    {
+      "id": "49f4f584-055d-4e47-b726-e8bf614b4bde",
+      "routineItemId": "649e5ea8-3ea3-4c59-8d71-b0bc89984661",
+      "date": "2026-12-19",
+      "title": "Ler 20 paginas Mais esperto que o diabo",
+      "status": "done",
+      "pomodorosDone": 2,
+      "estimatedPomodoros": 4,
+      "completedAt": "2026-12-20T01:10:09.727Z"
+    },
+    {
+      "id": "ac93a130-f0b3-4c45-8fa9-9986751bf44c",
+      "routineItemId": "649e5ea8-3ea3-4c59-8d71-b0bc89984661",
+      "date": "2026-12-20",
+      "title": "Ler 20 paginas Mais esperto que o diabo",
+      "status": "pending",
+      "pomodorosDone": 2,
+      "estimatedPomodoros": 4
+    }
+  ],
+  "sessions": [
+    {
+      "id": "f5e315b5-b5f7-4541-a8dc-95f0c008a971",
+      "mode": "focus",
+      "status": "completed",
+      "taskId": "cc53a038-1e98-4e94-892e-e23ec588a14e",
+      "endedAt": "2026-12-13T01:35:47.285Z",
+      "startedAt": "2026-12-12T22:14:33.285Z",
+      "actualSeconds": 1500,
+      "pausedSeconds": 10574,
+      "plannedSeconds": 1500
+    },
+    {
+      "id": "1a306528-ce9f-45a0-b6ad-8c470930b7c2",
+      "mode": "focus",
+      "status": "completed",
+      "endedAt": "2026-12-13T02:23:59.854Z",
+      "startedAt": "2026-12-13T01:36:19.854Z",
+      "actualSeconds": 1500,
+      "pausedSeconds": 1360,
+      "plannedSeconds": 1500
+    },
+    {
+      "id": "d8adec1a-f143-4ee1-bf5e-fcebc3d20187",
+      "mode": "short_break",
+      "status": "completed",
+      "endedAt": "2026-12-13T02:29:18.840Z",
+      "startedAt": "2026-12-13T02:24:18.840Z",
+      "actualSeconds": 300,
+      "pausedSeconds": 0,
+      "plannedSeconds": 300
+    },
+    {
+      "id": "1e7e7db2-bfdd-42fc-a88f-ff08f69c6323",
+      "mode": "focus",
+      "status": "abandoned",
+      "taskId": "cc53a038-1e98-4e94-892e-e23ec588a14e",
+      "endedAt": "2026-12-13T12:26:16.402Z",
+      "startedAt": "2026-12-13T02:30:40.672Z",
+      "actualSeconds": 18,
+      "pausedSeconds": 35718,
+      "plannedSeconds": 1500
+    },
+    {
+      "id": "eca9d3b1-134c-4ff5-98fa-eba5a772b3f7",
+      "mode": "focus",
+      "status": "abandoned",
+      "taskId": "343f6207-0bdb-4a46-a982-9ecfc3157e6f",
+      "endedAt": "2026-12-13T12:26:33.696Z",
+      "startedAt": "2026-12-13T12:26:24.975Z",
+      "actualSeconds": 9,
+      "pausedSeconds": 0,
+      "plannedSeconds": 1500
+    },
+    {
+      "id": "fa12274e-e375-4ecc-9222-e1662d9eeb95",
+      "mode": "focus",
+      "status": "abandoned",
+      "taskId": "343f6207-0bdb-4a46-a982-9ecfc3157e6f",
+      "endedAt": "2026-12-13T14:12:32.315Z",
+      "startedAt": "2026-12-13T14:12:24.320Z",
+      "actualSeconds": 8,
+      "pausedSeconds": 0,
+      "plannedSeconds": 1500
+    },
+    {
+      "id": "c9f99d79-c34a-4090-aa60-93a906b4ccb6",
+      "mode": "focus",
+      "status": "abandoned",
+      "taskId": "343f6207-0bdb-4a46-a982-9ecfc3157e6f",
+      "endedAt": "2026-12-13T14:17:02.626Z",
+      "startedAt": "2026-12-13T14:16:51.003Z",
+      "actualSeconds": 12,
+      "pausedSeconds": 0,
+      "plannedSeconds": 1500
+    },
+    {
+      "id": "a7be134b-ca7d-4c1c-a55a-a47d0a9f1f02",
+      "mode": "focus",
+      "status": "abandoned",
+      "taskId": "343f6207-0bdb-4a46-a982-9ecfc3157e6f",
+      "endedAt": "2026-12-13T14:22:13.754Z",
+      "startedAt": "2026-12-13T14:22:09.316Z",
+      "actualSeconds": 4,
+      "pausedSeconds": 0,
+      "plannedSeconds": 1500
+    },
+    {
+      "id": "65a593a4-ab3a-4d4f-ae62-285a9f693585",
+      "mode": "focus",
+      "status": "completed",
+      "endedAt": "2026-12-13T15:58:47.802Z",
+      "startedAt": "2026-12-13T15:31:41.802Z",
+      "actualSeconds": 1500,
+      "pausedSeconds": 126,
+      "plannedSeconds": 1500
+    },
+    {
+      "id": "a13e5c41-5fe6-4ab2-b6c4-37fae3553ae3",
+      "mode": "focus",
+      "status": "abandoned",
+      "endedAt": "2026-12-13T15:59:21.160Z",
+      "startedAt": "2026-12-13T15:59:05.247Z",
+      "actualSeconds": 3,
+      "pausedSeconds": 13,
+      "plannedSeconds": 1500
+    },
+    {
+      "id": "6cf5fdc1-93e1-4bd3-8860-61ac26ce2910",
+      "mode": "focus",
+      "status": "completed",
+      "taskId": "7b3fe8c4-3969-4674-ba24-3054075b02bd",
+      "endedAt": "2026-12-13T15:59:27.509Z",
+      "startedAt": "2026-12-13T15:59:24.182Z",
+      "actualSeconds": 3,
+      "pausedSeconds": 0,
+      "plannedSeconds": 1500
+    },
+    {
+      "id": "0f7a9942-b88a-4a11-a330-b3495f08f516",
+      "mode": "focus",
+      "status": "completed",
+      "taskId": "7b3fe8c4-3969-4674-ba24-3054075b02bd",
+      "startedAt": "2026-12-13T17:26:00.341Z",
+      "pausedSeconds": 495,
+      "plannedSeconds": 1500,
+      "endedAt": "2026-12-13T17:59:15.341Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "331fd7c2-19a6-4355-98e7-8a910fc79024",
+      "taskId": "7b3fe8c4-3969-4674-ba24-3054075b02bd",
+      "mode": "short_break",
+      "plannedSeconds": 300,
+      "startedAt": "2026-12-13T17:59:41.833Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-13T18:04:41.833Z",
+      "actualSeconds": 300
+    },
+    {
+      "id": "524e5042-d34d-4bad-869b-a32281c19afa",
+      "taskId": "7b3fe8c4-3969-4674-ba24-3054075b02bd",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-13T18:08:12.372Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-13T18:33:12.372Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "ab6e8079-5d5f-4061-bc51-4a00e948a22e",
+      "taskId": "7b3fe8c4-3969-4674-ba24-3054075b02bd",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-13T19:22:06.250Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-13T19:47:06.250Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "05745b2a-2107-43b3-a3fb-12bab4ff7516",
+      "taskId": "115ccafc-4d61-48e3-b907-da2c708daa25",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-14T16:03:35.676Z",
+      "pausedSeconds": 9634,
+      "status": "completed",
+      "endedAt": "2026-12-14T19:09:09.676Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "58aeb65b-0b51-434b-88e4-a622bc9869b7",
+      "taskId": "plano-estudo-2026-12-14-s1d1",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-14T20:32:59.328Z",
+      "pausedSeconds": 328,
+      "status": "completed",
+      "endedAt": "2026-12-14T21:03:27.328Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "dd9011d3-8727-44ce-b411-fd76e2905ed5",
+      "taskId": "plano-estudo-2026-12-14-s1d1",
+      "mode": "short_break",
+      "plannedSeconds": 300,
+      "startedAt": "2026-12-14T21:03:47.187Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-14T21:08:47.187Z",
+      "actualSeconds": 300
+    },
+    {
+      "id": "0352ccf7-36e5-47ca-b218-3016085ef0ce",
+      "taskId": "plano-estudo-2026-12-14-s1d1",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-14T21:10:54.287Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-14T21:35:54.287Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "f78f0154-d8ae-45ab-884e-2b9af9cc09fb",
+      "taskId": "plano-estudo-2026-12-14-s1d1",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-14T22:53:29.651Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-14T23:18:29.651Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "a540af66-f0a4-4bd9-a62e-48cd92dac4a3",
+      "taskId": "plano-estudo-2026-12-14-s1d1",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-14T23:54:31.548Z",
+      "pausedSeconds": 0,
+      "status": "abandoned",
+      "endedAt": "2026-12-14T23:54:37.685Z",
+      "actualSeconds": 6
+    },
+    {
+      "id": "8671e930-581d-42a1-a8f7-2d232d77899f",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-14T23:54:47.604Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-15T00:19:47.604Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "a3341dda-1fda-4e3a-a201-76fb156ef12c",
+      "taskId": "9cb28ab3-f411-4055-970a-27dc82a468af",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-15T13:05:30.893Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-15T13:30:30.893Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "1bcaee4c-162a-4697-8d82-16f19bad818f",
+      "taskId": "9cb28ab3-f411-4055-970a-27dc82a468af",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-15T13:36:56.554Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-15T14:01:56.554Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "c9638beb-a9f7-40f8-9588-87306c483eae",
+      "taskId": "9cb28ab3-f411-4055-970a-27dc82a468af",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-15T14:12:12.667Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-15T14:37:12.667Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "d1c8c54c-4b8e-4a0b-a51c-219f9efc3e9e",
+      "taskId": "9cb28ab3-f411-4055-970a-27dc82a468af",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-15T16:36:07.650Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-15T17:01:07.650Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "db38eca3-6709-497b-9030-14b55797a99c",
+      "taskId": "plano-estudo-2026-12-15-s1d2",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-15T18:43:43.682Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-15T19:08:43.682Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "657bb581-b4c4-43ed-bb51-046b2339a531",
+      "taskId": "plano-estudo-2026-12-15-s1d2",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-15T22:17:11.214Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-15T22:42:11.214Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "afa025cd-1d79-40dd-874e-4579f93b9a16",
+      "taskId": "plano-estudo-2026-12-15-s1d2",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-15T22:48:57.562Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-15T23:13:57.562Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "8afab01a-df2e-4a08-ade9-e466af9b15dd",
+      "taskId": "plano-estudo-2026-12-16-s1d3",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-16T11:44:56.902Z",
+      "pausedSeconds": 134,
+      "status": "abandoned",
+      "endedAt": "2026-12-16T11:47:13.463Z",
+      "actualSeconds": 3
+    },
+    {
+      "id": "233d6520-2331-45cf-a813-5a496c9dac2f",
+      "taskId": "c5715907-fcc9-4431-8121-b47e139781b8",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-16T11:47:18.817Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-16T12:12:18.817Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "25b0f2be-c5c9-4ce6-b772-c0397de51a15",
+      "taskId": "c5715907-fcc9-4431-8121-b47e139781b8",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-16T12:37:33.922Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-16T13:02:33.922Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "c14f7caf-6222-40ac-9808-a2a7c619144f",
+      "taskId": "c5715907-fcc9-4431-8121-b47e139781b8",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-16T21:02:51.134Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-16T21:27:51.134Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "5bfed506-4504-487b-8a0b-ffb3a87bd582",
+      "taskId": "c5715907-fcc9-4431-8121-b47e139781b8",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-16T21:53:24.014Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-16T22:18:24.014Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "a5c8230c-f093-4377-8cb7-782f8190fffb",
+      "taskId": "bbbd9656-dbfc-4931-b57c-0905962d0f63",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-17T14:28:05.599Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-17T14:53:05.599Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "07b59bc9-6f7c-4975-9a11-b9cc69a617f1",
+      "taskId": "bbbd9656-dbfc-4931-b57c-0905962d0f63",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-17T17:27:31.186Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-17T17:52:31.186Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "4205c2f7-360f-4f6b-9124-fe91349181fb",
+      "taskId": "bbbd9656-dbfc-4931-b57c-0905962d0f63",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-17T21:02:27.865Z",
+      "pausedSeconds": 3126,
+      "status": "completed",
+      "endedAt": "2026-12-17T22:19:33.865Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "03e8fcb1-a506-41cc-8a40-2aa30637f55c",
+      "taskId": "plano-estudo-2026-12-17-s1d4",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-17T23:43:27.373Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-18T00:08:27.373Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "66ffe485-b73c-41f6-baa8-63471184328a",
+      "taskId": "plano-estudo-2026-12-17-s1d4",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-18T01:18:47.980Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-18T01:43:47.980Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "b7438ac4-84b2-4468-916c-89f9bbe163f1",
+      "taskId": "plano-estudo-2026-12-17-s1d4",
+      "mode": "short_break",
+      "plannedSeconds": 300,
+      "startedAt": "2026-12-18T01:45:40.198Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-18T01:50:40.198Z",
+      "actualSeconds": 300
+    },
+    {
+      "id": "deafadd4-23c2-471b-8fb8-0f4a0375c8fe",
+      "taskId": "plano-estudo-2026-12-17-s1d4",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-18T01:54:47.148Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-18T02:19:47.148Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "e35068fc-396f-423c-91e0-99b861b96b85",
+      "taskId": "bbbd9656-dbfc-4931-b57c-0905962d0f63",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-18T02:22:19.732Z",
+      "pausedSeconds": 468,
+      "status": "completed",
+      "endedAt": "2026-12-18T02:55:07.732Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "78f97c6b-34a7-444e-b064-574ae66f64c2",
+      "taskId": "9715ccc2-6e2e-4260-aee2-4ddf9d50d3d3",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-18T15:17:14.516Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-18T15:42:14.516Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "cc71dcfd-d5ba-41c6-ab31-29d7cc401c73",
+      "taskId": "9715ccc2-6e2e-4260-aee2-4ddf9d50d3d3",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-18T15:46:32.599Z",
+      "pausedSeconds": 4691,
+      "status": "completed",
+      "endedAt": "2026-12-18T17:29:43.599Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "65d044f3-a727-4e6d-82eb-d1ed66aa8357",
+      "taskId": "9715ccc2-6e2e-4260-aee2-4ddf9d50d3d3",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-18T21:49:11.554Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-18T22:14:11.554Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "cb7d78b8-5f7a-42c3-998e-deac3742c9a1",
+      "taskId": "9715ccc2-6e2e-4260-aee2-4ddf9d50d3d3",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-18T23:35:16.338Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-19T00:00:16.338Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "641bf8a3-2b62-4941-a275-c507cff902db",
+      "taskId": "49f4f584-055d-4e47-b726-e8bf614b4bde",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-19T23:41:55.621Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-20T00:06:55.621Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "18c425e2-2fcf-48bf-9b5d-2577eb1401f1",
+      "taskId": "49f4f584-055d-4e47-b726-e8bf614b4bde",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-20T00:44:25.370Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-20T01:09:25.370Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "f05f5421-fd89-4647-9cad-8f56b30cf86b",
+      "taskId": "ac93a130-f0b3-4c45-8fa9-9986751bf44c",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-20T15:53:12.708Z",
+      "pausedSeconds": 700,
+      "status": "completed",
+      "endedAt": "2026-12-20T16:29:52.708Z",
+      "actualSeconds": 1500
+    },
+    {
+      "id": "a35df9c7-122b-456f-a922-ed3de8f1dc3c",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-20T17:35:54.852Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-20T18:00:43.084Z",
+      "actualSeconds": 1488
+    },
+    {
+      "id": "23630d11-0750-4c3c-9938-3b56f7ab08be",
+      "taskId": "ac93a130-f0b3-4c45-8fa9-9986751bf44c",
+      "mode": "focus",
+      "plannedSeconds": 1500,
+      "startedAt": "2026-12-20T20:29:19.614Z",
+      "pausedSeconds": 0,
+      "status": "completed",
+      "endedAt": "2026-12-20T20:54:19.614Z",
+      "actualSeconds": 1500
+    }
+  ]
+}
