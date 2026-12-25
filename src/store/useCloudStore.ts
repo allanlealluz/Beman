@@ -1,13 +1,20 @@
 import { create } from 'zustand';
 import type { Session } from '@supabase/supabase-js';
 import {
-  decideSync,
+  mergeAppData,
+  sameSyncContent,
+} from '../domain/merge';
+import {
   localUpdatedAt,
   parseTimestamp,
   remoteUpdatedAt,
+  type RemoteState,
 } from '../domain/sync';
 import type { AppData } from '../domain/types';
-import { fetchRemoteState, saveRemoteState } from '../services/cloudState';
+import {
+  fetchRemoteState,
+  saveRemoteState,
+} from '../services/cloudState';
 import {
   authRedirectUrl,
   googleLoginEnabled,
@@ -102,26 +109,108 @@ export const useCloudStore = create<CloudStore>()((set, get) => {
     }, PUSH_DEBOUNCE_MS);
   }
 
-  async function pushLocal(data: AppData): Promise<void> {
-    if (!currentUserId) return;
+  function applyLocalMerged(data: AppData, timestamp: number): void {
+    const current = useAppStore.getState().data;
+    if (!sameSyncContent(current, data)) {
+      useAppStore.getState().replaceData(data);
+    }
+    useAppStore.getState().markSynced(timestamp);
+  }
 
-    const userId = currentUserId;
-    set({ status: 'syncing', error: null });
+  async function syncWithServer(userId: string): Promise<void> {
+    let remote = await fetchRemoteState(userId);
+    const maxAttempts = 6;
 
-    try {
-      const serverTimestamp = await saveRemoteState(userId, data);
-      const timestamp = parseTimestamp(serverTimestamp) || Date.now();
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      if (currentUserId !== userId) return;
 
-      lastRemoteTs = Math.max(timestamp, localUpdatedAt(data));
+      const local = useAppStore.getState().data;
 
-      if (useAppStore.getState().data === data) {
-        useAppStore.getState().markSynced(timestamp);
+      if (!remote) {
+        const result = await saveRemoteState(userId, local, 0);
+        if (currentUserId !== userId) return;
+
+        const saved: RemoteState = {
+          data: result.data,
+          updatedAt: result.updatedAt,
+          revision: result.revision,
+        };
+
+        if (!result.accepted) {
+          remote = saved;
+          continue;
+        }
+
+        const timestamp = parseTimestamp(saved.updatedAt) || Date.now();
+        const current = useAppStore.getState().data;
+        const mergedAfter = mergeAppData(current, saved.data);
+
+        if (!sameSyncContent(mergedAfter, saved.data)) {
+          remote = saved;
+          continue;
+        }
+
+        lastRemoteTs = Math.max(
+          timestamp,
+          localUpdatedAt(mergedAfter),
+          localUpdatedAt(saved.data),
+        );
+        applyLocalMerged(mergedAfter, timestamp);
+        return;
       }
 
-      set({ status: 'synced', error: null, lastSyncedAt: Date.now() });
-    } catch (error) {
-      set({ status: 'error', error: messageFrom(error) });
+      const merged = mergeAppData(local, remote.data);
+
+      if (sameSyncContent(merged, remote.data)) {
+        const timestamp =
+          parseTimestamp(remote.updatedAt) ||
+          remoteUpdatedAt(remote) ||
+          Date.now();
+        lastRemoteTs = Math.max(
+          remoteUpdatedAt(remote),
+          timestamp,
+          localUpdatedAt(merged),
+        );
+        applyLocalMerged(merged, timestamp);
+        return;
+      }
+
+      const result = await saveRemoteState(userId, merged, remote.revision);
+      if (currentUserId !== userId) return;
+
+      const saved: RemoteState = {
+        data: result.data,
+        updatedAt: result.updatedAt,
+        revision: result.revision,
+      };
+
+      if (!result.accepted) {
+        remote = saved;
+        continue;
+      }
+
+      const timestamp = parseTimestamp(saved.updatedAt) || Date.now();
+      const current = useAppStore.getState().data;
+      const mergedAfter = mergeAppData(current, saved.data);
+      const noMoreLocalChanges = sameSyncContent(mergedAfter, saved.data);
+
+      if (noMoreLocalChanges) {
+        lastRemoteTs = Math.max(
+          timestamp,
+          localUpdatedAt(mergedAfter),
+          localUpdatedAt(saved.data),
+        );
+        applyLocalMerged(mergedAfter, timestamp);
+        return;
+      }
+
+      // O usuário editou enquanto o envio estava em andamento: mescla de novo.
+      remote = saved;
     }
+
+    throw new Error(
+      'Não foi possível sincronizar após várias tentativas. Tente novamente.',
+    );
   }
 
   async function flushPush(): Promise<void> {
@@ -130,47 +219,25 @@ export const useCloudStore = create<CloudStore>()((set, get) => {
     const data = useAppStore.getState().data;
     if (localUpdatedAt(data) <= lastRemoteTs) return;
 
-    syncing = true;
-    try {
-      await pushLocal(data);
-    } finally {
-      syncing = false;
-    }
+    await reconcile();
   }
 
   async function reconcile(): Promise<void> {
     if (!supabase || !currentUserId || syncing) return;
 
+    const userId = currentUserId;
     syncing = true;
     set({ status: 'syncing', error: null });
 
     try {
-      const remote = await fetchRemoteState(currentUserId);
-      const local = useAppStore.getState().data;
-      const decision = decideSync(local, remote);
-
-      if (decision === 'pull' && remote) {
-        lastRemoteTs = Math.max(
-          remoteUpdatedAt(remote),
-          localUpdatedAt(remote.data),
-        );
-        useAppStore.getState().replaceData(remote.data);
+      await syncWithServer(userId);
+      if (currentUserId === userId) {
         set({ status: 'synced', error: null, lastSyncedAt: Date.now() });
-        return;
       }
-
-      if (decision === 'push') {
-        await pushLocal(local);
-        return;
-      }
-
-      lastRemoteTs = Math.max(
-        remote ? remoteUpdatedAt(remote) : 0,
-        localUpdatedAt(local),
-      );
-      set({ status: 'synced', error: null, lastSyncedAt: Date.now() });
     } catch (error) {
-      set({ status: 'error', error: messageFrom(error) });
+      if (currentUserId === userId) {
+        set({ status: 'error', error: messageFrom(error) });
+      }
     } finally {
       syncing = false;
     }

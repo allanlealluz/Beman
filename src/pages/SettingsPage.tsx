@@ -67,6 +67,7 @@ export function SettingsPage() {
   const [permission, setPermission] = useState<PermissionState>(
     notificationPermissionState,
   );
+  const [importMode, setImportMode] = useState<'replace' | 'merge'>('replace');
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -86,10 +87,33 @@ export function SettingsPage() {
 
   const handleImport = async (file: File | undefined) => {
     if (!file) return;
+
+    if (importMode === 'replace') {
+      const confirmed = window.confirm(
+        'Importar substituindo tudo? O que você tem hoje e não estiver no arquivo ' +
+          'será apagado (inclusive na nuvem, na próxima sincronização). ' +
+          'Para apenas adicionar itens de rotina, escolha "Somar itens de rotina".',
+      );
+      if (!confirmed) return;
+    }
+
     try {
       const raw = await file.text();
-      importData(raw);
-      pushToast('Dados importados com sucesso.', 'success');
+      const result = importData(raw, { mode: importMode });
+      if (importMode === 'merge') {
+        if (result.added > 0) {
+          pushToast(
+            result.skipped > 0
+              ? `${result.added} item(ns) de rotina adicionados · ${result.skipped} já existiam.`
+              : `${result.added} item(ns) de rotina adicionados.`,
+            'success',
+          );
+        } else {
+          pushToast('Nenhum item novo: todos já existiam.', 'info');
+        }
+      } else {
+        pushToast('Dados importados com sucesso.', 'success');
+      }
     } catch (error) {
       pushToast(
         error instanceof Error ? error.message : 'Falha ao importar o arquivo.',
@@ -295,6 +319,27 @@ export function SettingsPage() {
           <p className="panel-sub">
             {data.routineItems.length} itens de rotina · {data.dailyTasks.length}{' '}
             tarefas diárias · {data.sessions.length} sessões
+          </p>
+          <p className="panel-sub">
+            <label htmlFor="import-mode">
+              Ao importar um JSON:
+            </label>
+          </p>
+          <p className="panel-sub">
+            <select
+              id="import-mode"
+              value={importMode}
+              onChange={(event) =>
+                setImportMode(event.target.value as 'replace' | 'merge')
+              }
+            >
+              <option value="replace">
+                Substituir tudo (restaurar backup)
+              </option>
+              <option value="merge">
+                Somar itens de rotina (nada é apagado)
+              </option>
+            </select>
           </p>
           <div className="panel-actions panel-actions-wrap">
             <button type="button" className="button button-ghost" onClick={handleExport}>

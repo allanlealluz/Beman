@@ -1,4 +1,3 @@
-import { createId } from '../lib/id';
 import { weekdayOf } from './date';
 import type { DailyTask, RoutineItem, TaskStatus } from './types';
 
@@ -24,7 +23,9 @@ export function buildTasksForDate(
     if (alreadyCreated.has(item.id)) continue;
 
     created.push({
-      id: createId(),
+      // Determinístico para dois aparelhos não criarem duplicatas da mesma
+      // tarefa de rotina no mesmo dia antes de sincronizar.
+      id: `routine-${item.id}-${dateKey}`,
       routineItemId: item.id,
       date: dateKey,
       title: item.title,

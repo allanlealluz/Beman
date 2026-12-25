@@ -84,17 +84,19 @@ flowchart LR
     Store --> Cache[("Cache de citações<br/>com TTL")]
   end
 
-  Store -. "conta opcional" .-> Sync["Sync com debounce<br/>last-write-wins"]
+  Store -. "conta opcional" .-> Sync["Sync com merge por entidade<br/>CAS por revisão"]
   Sync --> Auth["Supabase Auth"]
   Sync --> DB[("Postgres<br/>public.app_state + RLS")]
   Cache --> APIs["Bible API · Wikiquote<br/>DummyJSON · MyMemory"]
 ```
 
 O `localStorage` é a cópia de trabalho. Com uma conta, o estado também é gravado
-em **uma linha JSONB por usuário** em `public.app_state`. Cada alteração local
-carimba `updatedAt`; ao abrir ou entrar, o app compara o carimbo local com o
-remoto e baixa ou envia o lado mais novo. Sem internet, tudo continua local e o
-envio fica pendente.
+em **uma linha JSONB por usuário** em `public.app_state`. Cada entidade carrega
+seu próprio `updatedAt` e deleções viram tombstones; ao abrir, alterar ou entrar,
+o app mescla o local com o remoto (união por id, configurações por campo) e
+grava por compare-and-swap de revisão. Se outro aparelho gravou antes, o cliente
+mescla de novo e tenta outra vez. Sem internet, tudo continua local e o envio
+fica pendente.
 
 ### Timer
 
@@ -175,18 +177,19 @@ depende de um servidor aberto em outro terminal.
 | Decisão | Por quê | Tradeoff |
 |---|---|---|
 | Estado local soberano; nuvem aditiva | Abre e funciona sem rede ou login | O sync precisa resolver conflito |
-| Uma linha JSONB por usuário | Schema evolui sem migrações; RLS simples | Sem merge por entidade; LWW pode perder edição concorrente |
-| `last-write-wins` por `updatedAt` | Previsível, barato e fácil de auditar | Edições simultâneas em dois aparelhos podem se sobrescrever |
+| Uma linha JSONB por usuário | Schema evolui sem migrações; RLS simples | Merge precisa carregar o documento inteiro, mas preserva entidades dos dois lados |
+| Merge por entidade + tombstones + CAS por revisão | Vários aparelhos podem ficar offline e sincronizar sem perder progresso | Metadados extras (`updatedAt` por entidade e lápides) e mais lógica de merge |
 | Timer por timestamp | Correto após suspender, trocar de aba ou recarregar | Recalcula a cada render; sessão expirada só é fechada no próximo tick |
 | Citações só por API + cache/fallback | Conteúdo real e variado, sem frases fixas | Depende de terceiros; parser pode quebrar se o formato mudar |
 | `BrowserRouter` + `_redirects` | URLs limpas e compartilháveis | A hospedagem precisa de fallback para `index.html` |
 | CSP com allow-list | Reduz superfície de XSS e clickjacking | Adicionar uma API de citação exige atualizar a política |
 | Senha mínima de 8 caracteres | Barreira mínima sem impor regras de composição | Ainda não há MFA nem “esqueci a senha” na interface |
 
-A sincronização foi deliberadamente mantida simples: um documento por usuário,
-sem resolução por campo. Para o escopo pessoal do app, isso é suficiente e
-mantém o modelo mental (“o mais novo vence”) previsível. Um merge por entidade
-seria a evolução natural caso o uso passe a ser simultâneo em vários aparelhos.
+A sincronização continua sendo um documento JSONB por usuário, mas o merge é
+feito por entidade e por campo de configuração, com tombstones para deleções e
+revisão no Postgres para resolver corridas entre aparelhos. Edições simultâneas
+na mesma entidade ainda são resolvidas por `updatedAt` (o mais novo vence); o
+que se perdeu foi a sobrescrita do documento inteiro.
 
 ## Qualidade e testes
 

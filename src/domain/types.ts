@@ -23,6 +23,7 @@ export interface RoutineItem {
   estimatedPomodoros: number;
   active: boolean;
   createdAt: string;
+  updatedAt?: string;
   links?: ResourceLink[];
 }
 
@@ -38,6 +39,7 @@ export interface DailyTask {
   pomodorosDone: number;
   estimatedPomodoros: number;
   scheduledTime?: string;
+  updatedAt?: string;
   links?: ResourceLink[];
 }
 
@@ -53,6 +55,7 @@ export interface FocusSession {
   actualSeconds?: number;
   status: SessionStatus;
   note?: string;
+  updatedAt?: string;
 }
 
 export interface Settings {
@@ -70,15 +73,32 @@ export interface Profile {
   name: string;
 }
 
+export interface SyncTombstone {
+  id: string;
+  deletedAt: string;
+}
+
+export interface SyncTombstones {
+  routineItems: SyncTombstone[];
+  dailyTasks: SyncTombstone[];
+  sessions: SyncTombstone[];
+}
+
 export interface AppData {
   schemaVersion: number;
   /** Última alteração local, usada para resolver conflitos de sincronização. */
   updatedAt: string;
+  /** Carimbo por campo para mesclar configurações sem perder edições. */
+  settingsUpdatedAt?: Partial<Record<keyof Settings, string>>;
+  /** Carimbo por campo para mesclar o perfil sem perder edições. */
+  profileUpdatedAt?: Partial<Record<keyof Profile, string>>;
   profile: Profile;
   settings: Settings;
   routineItems: RoutineItem[];
   dailyTasks: DailyTask[];
   sessions: FocusSession[];
+  /** Lápides das entidades removidas, para a deleção se propagar no merge. */
+  tombstones: SyncTombstones;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -100,4 +120,9 @@ export const INITIAL_DATA: AppData = {
   routineItems: [],
   dailyTasks: [],
   sessions: [],
+  tombstones: {
+    routineItems: [],
+    dailyTasks: [],
+    sessions: [],
+  },
 };

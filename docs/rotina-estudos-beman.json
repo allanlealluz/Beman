@@ -56,6 +56,11 @@
           "id": "clc-tailwind",
           "label": "Tailwind Docs",
           "url": "https://tailwindcss.com/docs"
+        },
+        {
+          "id": "clc-coddy-web",
+          "label": "Coddy (prática web/Next.js)",
+          "url": "https://coddy.tech/"
         }
       ]
     },
@@ -85,6 +90,11 @@
           "id": "clc-ts-road",
           "label": "Roadmap TypeScript",
           "url": "https://roadmap.sh/typescript"
+        },
+        {
+          "id": "clc-coddy",
+          "label": "Coddy (prática JS/TS/React)",
+          "url": "https://coddy.tech/"
         }
       ]
     },
@@ -119,6 +129,11 @@
           "id": "clc-ptsw",
           "label": "PortSwigger Academy",
           "url": "https://portswigger.net/web-security"
+        },
+        {
+          "id": "clc-labex-sec",
+          "label": "LabEx Cybersecurity (labs)",
+          "url": "https://labex.io/learn/cybersecurity"
         }
       ]
     },

@@ -6,10 +6,18 @@ coverage
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
 .DS_Store
 supabase/.temp
 .supabase
+.wrangler/
 playwright-report
 test-results
 blob-report
 apk/
+
+# Backups/exportações pessoais locais (podem conter nome, rotina e histórico)
+docs/*-completo.json
+docs/*-backup*.json
+*.backup.json

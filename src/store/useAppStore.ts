@@ -2,6 +2,11 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { isDateKey, todayKey } from '../domain/date';
 import { sanitizeLinks } from '../domain/links';
+import {
+  addTombstones,
+  normalizeTombstones,
+  stampAllEntities,
+} from '../domain/merge';
 import { sessionDateKey } from '../domain/stats';
 import { buildTasksForDate } from '../domain/tasks';
 import { isExpired, plannedSecondsFor } from '../domain/timer';
@@ -11,6 +16,7 @@ import {
   type ChecklistItem,
   type DailyTask,
   type FocusSession,
+  type Profile,
   type ResourceLink,
   type RoutineItem,
   type SessionMode,
@@ -26,6 +32,16 @@ export interface RoutineInput {
   scheduledTime?: string;
   estimatedPomodoros: number;
   links?: ResourceLink[];
+}
+
+/** Resultado de uma importação, usado para dar feedback ao usuário. */
+export interface ImportResult {
+  /** Modo aplicado de fato. */
+  mode: 'replace' | 'merge';
+  /** Itens de rotina que entraram no estado local. */
+  added: number;
+  /** Itens de rotina do arquivo ignorados (id/título já existiam). */
+  skipped: number;
 }
 
 /** Tarefa avulsa/cronograma com data própria (sem item de rotina). */
@@ -78,7 +94,15 @@ interface AppStore {
   updateProfileName: (name: string) => void;
   seedExample: () => void;
   exportData: () => string;
-  importData: (raw: string) => void;
+  /**
+   * Importa um arquivo JSON. O modo padrão (`replace`) restaura um backup
+   * completo; o modo `merge` apenas acrescenta itens de rotina novos, sem
+   * tocar no resto do estado.
+   */
+  importData: (
+    raw: string,
+    options?: { mode?: 'replace' | 'merge' },
+  ) => ImportResult;
   resetData: () => void;
   /** Aplica dados vindos da nuvem preservando o carimbo de tempo remoto. */
   replaceData: (raw: unknown) => void;
@@ -128,11 +152,19 @@ function expiredEndDate(session: FocusSession): Date {
   return new Date(started + session.plannedSeconds * 1000 + paused);
 }
 
-function incrementTaskPomodoro(tasks: DailyTask[], taskId?: string): DailyTask[] {
+function incrementTaskPomodoro(
+  tasks: DailyTask[],
+  taskId: string | undefined,
+  timestamp: string,
+): DailyTask[] {
   if (!taskId) return tasks;
   return tasks.map((task) =>
     task.id === taskId
-      ? { ...task, pomodorosDone: task.pomodorosDone + 1 }
+      ? {
+          ...task,
+          pomodorosDone: task.pomodorosDone + 1,
+          updatedAt: timestamp,
+        }
       : task,
   );
 }
@@ -140,16 +172,18 @@ function incrementTaskPomodoro(tasks: DailyTask[], taskId?: string): DailyTask[]
 function createSession(
   mode: SessionMode,
   settings: Settings,
-  taskId?: string,
+  taskId: string | undefined,
+  timestamp: string,
 ): FocusSession {
   return {
     id: createId(),
     taskId,
     mode,
     plannedSeconds: plannedSecondsFor(mode, settings),
-    startedAt: new Date().toISOString(),
+    startedAt: timestamp,
     pausedSeconds: 0,
     status: 'running',
+    updatedAt: timestamp,
   };
 }
 
@@ -175,8 +209,11 @@ function nextBreakMode(
 }
 
 /** Carimba a alteração para que a sincronização saiba qual lado é mais novo. */
-function touch(data: AppData): AppData {
-  return { ...data, updatedAt: new Date().toISOString() };
+function touch(
+  data: AppData,
+  timestamp = new Date().toISOString(),
+): AppData {
+  return { ...data, updatedAt: timestamp };
 }
 
 function cleanLinks(links?: ResourceLink[]): ResourceLink[] | undefined {
@@ -249,6 +286,16 @@ function normalizeAppData(
       ? candidate.updatedAt
       : new Date().toISOString();
 
+  const fieldTimestamps = (value: unknown): Record<string, string> =>
+    isRecord(value)
+      ? Object.fromEntries(
+          Object.entries(value).filter(
+            (entry): entry is [string, string] =>
+              typeof entry[1] === 'string' && entry[1].length > 0,
+          ),
+        )
+      : {};
+
   return {
     ...INITIAL_DATA,
     ...(isRecord(candidate.settings)
@@ -257,11 +304,24 @@ function normalizeAppData(
     ...(isRecord(candidate.profile)
       ? { profile: { ...INITIAL_DATA.profile, ...candidate.profile } }
       : {}),
+    ...(candidate.settingsUpdatedAt !== undefined
+      ? {
+          settingsUpdatedAt: fieldTimestamps(candidate.settingsUpdatedAt) as
+            Partial<Record<keyof Settings, string>>,
+        }
+      : {}),
+    ...(candidate.profileUpdatedAt !== undefined
+      ? {
+          profileUpdatedAt: fieldTimestamps(candidate.profileUpdatedAt) as
+            Partial<Record<keyof Profile, string>>,
+        }
+      : {}),
     schemaVersion: 1,
     updatedAt,
     routineItems,
     dailyTasks,
     sessions,
+    tombstones: normalizeTombstones(candidate.tombstones),
   };
 }
 
@@ -282,15 +342,23 @@ export const useAppStore = create<AppStore>()(
         );
         if (!created.length) return;
 
+        const timestamp = new Date().toISOString();
         set((state) => ({
-          data: touch({
-            ...state.data,
-            dailyTasks: [...state.data.dailyTasks, ...created],
-          }),
+          data: touch(
+            {
+              ...state.data,
+              dailyTasks: [
+                ...state.data.dailyTasks,
+                ...created.map((task) => ({ ...task, updatedAt: timestamp })),
+              ],
+            },
+            timestamp,
+          ),
         }));
       },
 
       addRoutineItem: (input) => {
+        const timestamp = new Date().toISOString();
         const item: RoutineItem = {
           id: createId(),
           title: input.title.trim(),
@@ -299,83 +367,123 @@ export const useAppStore = create<AppStore>()(
           scheduledTime: input.scheduledTime || undefined,
           estimatedPomodoros: Math.max(1, input.estimatedPomodoros),
           active: true,
-          createdAt: new Date().toISOString(),
+          createdAt: timestamp,
+          updatedAt: timestamp,
           links: cleanLinks(input.links),
         };
 
         set((state) => ({
-          data: touch({
-            ...state.data,
-            routineItems: [...state.data.routineItems, item],
-          }),
+          data: touch(
+            {
+              ...state.data,
+              routineItems: [...state.data.routineItems, item],
+            },
+            timestamp,
+          ),
         }));
       },
 
       updateRoutineItem: (id, patch) => {
+        const timestamp = new Date().toISOString();
         set((state) => ({
-          data: touch({
-            ...state.data,
-            routineItems: state.data.routineItems.map((item) =>
-              item.id === id
-                ? {
-                    ...item,
-                    ...patch,
-                    title:
-                      patch.title !== undefined ? patch.title.trim() : item.title,
-                    notes:
-                      patch.notes !== undefined
-                        ? patch.notes.trim() || undefined
-                        : item.notes,
-                    scheduledTime:
-                      patch.scheduledTime !== undefined
-                        ? patch.scheduledTime || undefined
-                        : item.scheduledTime,
-                    weekdays: patch.weekdays
-                      ? [...new Set(patch.weekdays)].sort((a, b) => a - b)
-                      : item.weekdays,
-                    estimatedPomodoros:
-                      patch.estimatedPomodoros !== undefined
-                        ? Math.max(1, patch.estimatedPomodoros)
-                        : item.estimatedPomodoros,
-                    links:
-                      patch.links !== undefined
-                        ? cleanLinks(patch.links)
-                        : item.links,
-                  }
-                : item,
-            ),
-          }),
+          data: touch(
+            {
+              ...state.data,
+              routineItems: state.data.routineItems.map((item) =>
+                item.id === id
+                  ? {
+                      ...item,
+                      ...patch,
+                      title:
+                        patch.title !== undefined
+                          ? patch.title.trim()
+                          : item.title,
+                      notes:
+                        patch.notes !== undefined
+                          ? patch.notes.trim() || undefined
+                          : item.notes,
+                      scheduledTime:
+                        patch.scheduledTime !== undefined
+                          ? patch.scheduledTime || undefined
+                          : item.scheduledTime,
+                      weekdays: patch.weekdays
+                        ? [...new Set(patch.weekdays)].sort((a, b) => a - b)
+                        : item.weekdays,
+                      estimatedPomodoros:
+                        patch.estimatedPomodoros !== undefined
+                          ? Math.max(1, patch.estimatedPomodoros)
+                          : item.estimatedPomodoros,
+                      links:
+                        patch.links !== undefined
+                          ? cleanLinks(patch.links)
+                          : item.links,
+                      updatedAt: timestamp,
+                    }
+                  : item,
+              ),
+            },
+            timestamp,
+          ),
         }));
       },
 
       removeRoutineItem: (id) => {
         const today = todayKey();
-        set((state) => ({
-          data: touch({
-            ...state.data,
-            routineItems: state.data.routineItems.filter(
-              (item) => item.id !== id,
-            ),
-            dailyTasks: state.data.dailyTasks.filter(
+        const timestamp = new Date().toISOString();
+        set((state) => {
+          const removedTasks = state.data.dailyTasks
+            .filter(
               (task) =>
-                !(
-                  task.routineItemId === id &&
-                  task.status === 'pending' &&
-                  task.date >= today
+                task.routineItemId === id &&
+                task.status === 'pending' &&
+                task.date >= today,
+            )
+            .map((task) => task.id);
+          let tombstones = addTombstones(
+            state.data.tombstones,
+            'routineItems',
+            [id],
+            timestamp,
+          );
+          tombstones = addTombstones(
+            tombstones,
+            'dailyTasks',
+            removedTasks,
+            timestamp,
+          );
+
+          return {
+            data: touch(
+              {
+                ...state.data,
+                tombstones,
+                routineItems: state.data.routineItems.filter(
+                  (item) => item.id !== id,
                 ),
+                dailyTasks: state.data.dailyTasks.filter(
+                  (task) => !removedTasks.includes(task.id),
+                ),
+              },
+              timestamp,
             ),
-          }),
-        }));
+          };
+        });
       },
 
       toggleRoutineActive: (id) => {
+        const timestamp = new Date().toISOString();
         set((state) => ({
-          data: touch({
-            ...state.data,
-            routineItems: state.data.routineItems.map((item) =>
-              item.id === id ? { ...item, active: !item.active } : item,
-            ),
-          }),
+          data: touch(
+            {
+              ...state.data,
+              routineItems: state.data.routineItems.map((item) =>
+                item.id === id
+                  ? { ...item, active: !item.active, updatedAt: timestamp }
+                  : item,
+              ),
+            },
+            timestamp,
+          ),
         }));
       },
 
@@ -384,6 +492,7 @@ export const useAppStore = create<AppStore>()(
         if (!title) throw new Error('Dê um nome para a tarefa.');
         if (!isDateKey(input.date)) throw new Error('Escolha uma data válida.');
 
+        const timestamp = new Date().toISOString();
         const status = input.status ?? 'pending';
         const task: DailyTask = {
           id: createId(),
@@ -392,18 +501,22 @@ export const useAppStore = create<AppStore>()(
           notes: input.notes?.trim() || undefined,
           checklist: cleanChecklist(input.checklist),
           status,
-          completedAt: status === 'done' ? new Date().toISOString() : undefined,
+          completedAt: status === 'done' ? timestamp : undefined,
           pomodorosDone: clampDone(input.pomodorosDone ?? 0),
           estimatedPomodoros: clampPomodoros(input.estimatedPomodoros),
           scheduledTime: input.scheduledTime?.trim() || undefined,
+          updatedAt: timestamp,
           links: cleanLinks(input.links),
         };
 
         set((state) => ({
-          data: touch({
-            ...state.data,
-            dailyTasks: [...state.data.dailyTasks, task],
-          }),
+          data: touch(
+            {
+              ...state.data,
+              dailyTasks: [...state.data.dailyTasks, task],
+            },
+            timestamp,
+          ),
         }));
 
         return task;
@@ -413,6 +526,7 @@ export const useAppStore = create<AppStore>()(
         if (patch.title !== undefined && !patch.title.trim()) return;
         if (patch.date !== undefined && !isDateKey(patch.date)) return;
 
+        const timestamp = new Date().toISOString();
         set((state) => {
           const target = state.data.dailyTasks.find((task) => task.id === id);
           if (!target) return state;
@@ -446,8 +560,9 @@ export const useAppStore = create<AppStore>()(
             status,
             completedAt:
               status === 'done'
-                ? (target.completedAt ?? new Date().toISOString())
+                ? (target.completedAt ?? timestamp)
                 : undefined,
+            updatedAt: timestamp,
             links:
               patch.links !== undefined
                 ? cleanLinks(patch.links)
@@ -455,58 +570,84 @@ export const useAppStore = create<AppStore>()(
           };
 
           return {
-            data: touch({
-              ...state.data,
-              dailyTasks: state.data.dailyTasks.map((task) =>
-                task.id === id ? updated : task,
-              ),
-            }),
+            data: touch(
+              {
+                ...state.data,
+                dailyTasks: state.data.dailyTasks.map((task) =>
+                  task.id === id ? updated : task,
+                ),
+              },
+              timestamp,
+            ),
           };
         });
       },
 
       removeDatedTask: (id) => {
+        const timestamp = new Date().toISOString();
         set((state) => ({
-          data: touch({
-            ...state.data,
-            dailyTasks: state.data.dailyTasks.filter((task) => task.id !== id),
-          }),
+          data: touch(
+            {
+              ...state.data,
+              tombstones: addTombstones(
+                state.data.tombstones,
+                'dailyTasks',
+                [id],
+                timestamp,
+              ),
+              dailyTasks: state.data.dailyTasks.filter(
+                (task) => task.id !== id,
+              ),
+            },
+            timestamp,
+          ),
         }));
       },
 
       setTaskStatus: (taskId, status) => {
+        const timestamp = new Date().toISOString();
         set((state) => ({
-          data: touch({
-            ...state.data,
-            dailyTasks: state.data.dailyTasks.map((task) =>
-              task.id === taskId
-                ? {
-                    ...task,
-                    status,
-                    completedAt:
-                      status === 'done' ? new Date().toISOString() : undefined,
-                  }
-                : task,
-            ),
-          }),
+          data: touch(
+            {
+              ...state.data,
+              dailyTasks: state.data.dailyTasks.map((task) =>
+                task.id === taskId
+                  ? {
+                      ...task,
+                      status,
+                      completedAt: status === 'done' ? timestamp : undefined,
+                      updatedAt: timestamp,
+                    }
+                  : task,
+              ),
+            },
+            timestamp,
+          ),
         }));
       },
 
       toggleTaskChecklistItem: (taskId, itemId) => {
+        const timestamp = new Date().toISOString();
         set((state) => ({
-          data: touch({
-            ...state.data,
-            dailyTasks: state.data.dailyTasks.map((task) =>
-              task.id === taskId && task.checklist?.length
-                ? {
-                    ...task,
-                    checklist: task.checklist.map((item) =>
-                      item.id === itemId ? { ...item, done: !item.done } : item,
-                    ),
-                  }
-                : task,
-            ),
-          }),
+          data: touch(
+            {
+              ...state.data,
+              dailyTasks: state.data.dailyTasks.map((task) =>
+                task.id === taskId && task.checklist?.length
+                  ? {
+                      ...task,
+                      checklist: task.checklist.map((item) =>
+                        item.id === itemId
+                          ? { ...item, done: !item.done }
+                          : item,
+                      ),
+                      updatedAt: timestamp,
+                    }
+                  : task,
+              ),
+            },
+            timestamp,
+          ),
         }));
       },
 
@@ -514,55 +655,78 @@ export const useAppStore = create<AppStore>()(
         const { data } = get();
         if (getActiveSession(data.sessions)) return;
 
-        const session = createSession(mode, data.settings, taskId);
+        const timestamp = new Date().toISOString();
+        const session = createSession(
+          mode,
+          data.settings,
+          taskId,
+          timestamp,
+        );
 
         set((state) => ({
-          data: touch({
-            ...state.data,
-            sessions: [...state.data.sessions, session],
-          }),
+          data: touch(
+            {
+              ...state.data,
+              sessions: [...state.data.sessions, session],
+            },
+            timestamp,
+          ),
           lastFinished: null,
         }));
       },
 
       pauseSession: () => {
-        const now = new Date().toISOString();
+        const timestamp = new Date().toISOString();
         set((state) => ({
-          data: touch({
-            ...state.data,
-            sessions: state.data.sessions.map((session) =>
-              session.status === 'running'
-                ? { ...session, status: 'paused', pausedAt: now }
-                : session,
-            ),
-          }),
+          data: touch(
+            {
+              ...state.data,
+              sessions: state.data.sessions.map((session) =>
+                session.status === 'running'
+                  ? {
+                      ...session,
+                      status: 'paused',
+                      pausedAt: timestamp,
+                      updatedAt: timestamp,
+                    }
+                  : session,
+              ),
+            },
+            timestamp,
+          ),
         }));
       },
 
       resumeSession: () => {
         const now = Date.now();
+        const timestamp = new Date(now).toISOString();
         set((state) => ({
-          data: touch({
-            ...state.data,
-            sessions: state.data.sessions.map((session) =>
-              session.status === 'paused'
-                ? {
-                    ...session,
-                    status: 'running',
-                    pausedSeconds:
-                      session.pausedSeconds +
-                      Math.max(
-                        0,
-                        Math.round(
-                          (now - new Date(session.pausedAt ?? now).getTime()) /
-                            1000,
+          data: touch(
+            {
+              ...state.data,
+              sessions: state.data.sessions.map((session) =>
+                session.status === 'paused'
+                  ? {
+                      ...session,
+                      status: 'running',
+                      pausedSeconds:
+                        session.pausedSeconds +
+                        Math.max(
+                          0,
+                          Math.round(
+                            (now -
+                              new Date(session.pausedAt ?? now).getTime()) /
+                              1000,
+                          ),
                         ),
-                      ),
-                    pausedAt: undefined,
-                  }
-                : session,
-            ),
-          }),
+                      pausedAt: undefined,
+                      updatedAt: timestamp,
+                    }
+                  : session,
+              ),
+            },
+            timestamp,
+          ),
         }));
       },
 
@@ -571,14 +735,23 @@ export const useAppStore = create<AppStore>()(
         const active = getActiveSession(data.sessions);
         if (!active) return null;
 
-        const finished = finishSession(active, status, new Date());
+        const endedAt = new Date();
+        const timestamp = endedAt.toISOString();
+        const finished = {
+          ...finishSession(active, status, endedAt),
+          updatedAt: timestamp,
+        };
         let sessions = data.sessions.map((session) =>
           session.id === active.id ? finished : session,
         );
         let dailyTasks = data.dailyTasks;
 
         if (status === 'completed' && active.mode === 'focus') {
-          dailyTasks = incrementTaskPomodoro(dailyTasks, active.taskId);
+          dailyTasks = incrementTaskPomodoro(
+            dailyTasks,
+            active.taskId,
+            timestamp,
+          );
         }
 
         let startedMode: SessionMode | undefined;
@@ -597,12 +770,12 @@ export const useAppStore = create<AppStore>()(
         if (startedMode) {
           sessions = [
             ...sessions,
-            createSession(startedMode, data.settings, active.taskId),
+            createSession(startedMode, data.settings, active.taskId, timestamp),
           ];
         }
 
         set((state) => ({
-          data: touch({ ...state.data, sessions, dailyTasks }),
+          data: touch({ ...state.data, sessions, dailyTasks }, timestamp),
           lastFinished: { sessionId: active.id, startedMode },
         }));
 
@@ -617,18 +790,22 @@ export const useAppStore = create<AppStore>()(
         );
         if (!expired.length) return [];
 
+        const timestamp = new Date(now).toISOString();
         const expiredIds = new Set(expired.map((session) => session.id));
         let dailyTasks = data.dailyTasks;
 
         let sessions = data.sessions.map((session) => {
           if (!expiredIds.has(session.id)) return session;
-          const finished = finishSession(
-            session,
-            'completed',
-            expiredEndDate(session),
-          );
+          const finished = {
+            ...finishSession(session, 'completed', expiredEndDate(session)),
+            updatedAt: timestamp,
+          };
           if (session.mode === 'focus') {
-            dailyTasks = incrementTaskPomodoro(dailyTasks, session.taskId);
+            dailyTasks = incrementTaskPomodoro(
+              dailyTasks,
+              session.taskId,
+              timestamp,
+            );
           }
           return finished;
         });
@@ -658,12 +835,12 @@ export const useAppStore = create<AppStore>()(
         if (startedMode) {
           sessions = [
             ...sessions,
-            createSession(startedMode, data.settings, latest.taskId),
+            createSession(startedMode, data.settings, latest.taskId, timestamp),
           ];
         }
 
         set((state) => ({
-          data: touch({ ...state.data, sessions, dailyTasks }),
+          data: touch({ ...state.data, sessions, dailyTasks }, timestamp),
           ...(justFinished
             ? {
                 lastFinished: {
@@ -678,25 +855,46 @@ export const useAppStore = create<AppStore>()(
       },
 
       updateSettings: (patch) => {
-        set((state) => ({
-          data: touch({
-            ...state.data,
-            settings: { ...state.data.settings, ...patch },
-          }),
-        }));
+        const timestamp = new Date().toISOString();
+        set((state) => {
+          const changedKeys = Object.keys(patch);
+          const settingsUpdatedAt = { ...state.data.settingsUpdatedAt };
+          for (const key of changedKeys) {
+            settingsUpdatedAt[key as keyof Settings] = timestamp;
+          }
+
+          return {
+            data: touch(
+              {
+                ...state.data,
+                settings: { ...state.data.settings, ...patch },
+                settingsUpdatedAt,
+              },
+              timestamp,
+            ),
+          };
+        });
       },
 
       updateProfileName: (name) => {
+        const timestamp = new Date().toISOString();
         set((state) => ({
-          data: touch({
-            ...state.data,
-            profile: { ...state.data.profile, name: name.trim() },
-          }),
+          data: touch(
+            {
+              ...state.data,
+              profile: { ...state.data.profile, name: name.trim() },
+              profileUpdatedAt: {
+                ...state.data.profileUpdatedAt,
+                name: timestamp,
+              },
+            },
+            timestamp,
+          ),
         }));
       },
 
       seedExample: () => {
-        const createdAt = new Date().toISOString();
+        const timestamp = new Date().toISOString();
         const items: RoutineItem[] = [
           {
             id: createId(),
@@ -706,7 +904,8 @@ export const useAppStore = create<AppStore>()(
             scheduledTime: '08:00',
             estimatedPomodoros: 1,
             active: true,
-            createdAt,
+            createdAt: timestamp,
+            updatedAt: timestamp,
           },
           {
             id: createId(),
@@ -715,7 +914,8 @@ export const useAppStore = create<AppStore>()(
             scheduledTime: '19:00',
             estimatedPomodoros: 2,
             active: true,
-            createdAt,
+            createdAt: timestamp,
+            updatedAt: timestamp,
           },
           {
             id: createId(),
@@ -724,15 +924,19 @@ export const useAppStore = create<AppStore>()(
             scheduledTime: '07:00',
             estimatedPomodoros: 1,
             active: true,
-            createdAt,
+            createdAt: timestamp,
+            updatedAt: timestamp,
           },
         ];
 
         set((state) => ({
-          data: touch({
-            ...state.data,
-            routineItems: [...state.data.routineItems, ...items],
-          }),
+          data: touch(
+            {
+              ...state.data,
+              routineItems: [...state.data.routineItems, ...items],
+            },
+            timestamp,
+          ),
         }));
 
         get().ensureTasksForDate(todayKey());
@@ -740,7 +944,7 @@ export const useAppStore = create<AppStore>()(
 
       exportData: () => JSON.stringify(get().data, null, 2),
 
-      importData: (raw) => {
+      importData: (raw, options) => {
         let parsed: unknown;
         try {
           parsed = JSON.parse(raw);
@@ -748,14 +952,159 @@ export const useAppStore = create<AppStore>()(
           throw new Error('O arquivo não é um JSON válido.');
         }
 
-        const data = normalizeAppData(parsed);
+        const imported = normalizeAppData(parsed);
+        const timestamp = imported.updatedAt;
+
+        if (options?.mode === 'merge') {
+          // Modo "somar": acrescenta apenas itens de rotina novos. Nada é
+          // substituído e nenhum tombstone é criado — perfil, configurações,
+          // tarefas e histórico de sessões ficam exatamente como estão.
+          const current = get().data;
+          const existingIds = new Set(
+            current.routineItems.map((item) => item.id),
+          );
+          const existingTitles = new Set(
+            current.routineItems.map((item) =>
+              item.title.trim().toLowerCase(),
+            ),
+          );
+
+          const added: RoutineItem[] = [];
+          let skipped = 0;
+
+          for (const item of imported.routineItems) {
+            const title =
+              typeof item.title === 'string' ? item.title.trim() : '';
+            if (!item.id || !title) {
+              skipped += 1;
+              continue;
+            }
+            if (existingIds.has(item.id) || existingTitles.has(title.toLowerCase())) {
+              skipped += 1;
+              continue;
+            }
+            existingIds.add(item.id);
+            existingTitles.add(title.toLowerCase());
+            added.push({
+              ...item,
+              title,
+              weekdays: Array.isArray(item.weekdays)
+                ? [...new Set(item.weekdays)]
+                    .filter((day) => day >= 0 && day <= 6)
+                    .sort((a, b) => a - b)
+                : [],
+              estimatedPomodoros: clampPomodoros(item.estimatedPomodoros),
+              active: item.active !== false,
+              createdAt: item.createdAt || timestamp,
+              updatedAt: timestamp,
+              links: cleanLinks(item.links),
+            });
+          }
+
+          if (added.length) {
+            set((state) => ({
+              data: touch(
+                {
+                  ...state.data,
+                  routineItems: [...state.data.routineItems, ...added],
+                },
+                timestamp,
+              ),
+            }));
+            get().ensureTasksForDate(todayKey());
+          }
+
+          return { mode: 'merge', added: added.length, skipped };
+        }
+
+        const current = get().data;
+        const importedRoutineIds = new Set(
+          imported.routineItems.map((item) => item.id),
+        );
+        const importedTaskIds = new Set(
+          imported.dailyTasks.map((task) => task.id),
+        );
+        const importedSessionIds = new Set(
+          imported.sessions.map((session) => session.id),
+        );
+
+        let tombstones = normalizeTombstones(imported.tombstones);
+        tombstones = addTombstones(
+          tombstones,
+          'routineItems',
+          current.routineItems
+            .map((item) => item.id)
+            .filter((id) => !importedRoutineIds.has(id)),
+          timestamp,
+        );
+        tombstones = addTombstones(
+          tombstones,
+          'dailyTasks',
+          current.dailyTasks
+            .map((task) => task.id)
+            .filter((id) => !importedTaskIds.has(id)),
+          timestamp,
+        );
+        tombstones = addTombstones(
+          tombstones,
+          'sessions',
+          current.sessions
+            .map((session) => session.id)
+            .filter((id) => !importedSessionIds.has(id)),
+          timestamp,
+        );
+
+        const data: AppData = {
+          ...imported,
+          ...stampAllEntities(imported, timestamp),
+          tombstones,
+          updatedAt: timestamp,
+        };
         set({ data, lastFinished: null });
+
+        return {
+          mode: 'replace',
+          added: imported.routineItems.length,
+          skipped: 0,
+        };
       },
 
       resetData: () => {
-        const { profile } = get().data;
+        const current = get().data;
+        const timestamp = new Date().toISOString();
+        let tombstones = normalizeTombstones(current.tombstones);
+        tombstones = addTombstones(
+          tombstones,
+          'routineItems',
+          current.routineItems.map((item) => item.id),
+          timestamp,
+        );
+        tombstones = addTombstones(
+          tombstones,
+          'dailyTasks',
+          current.dailyTasks.map((task) => task.id),
+          timestamp,
+        );
+        tombstones = addTombstones(
+          tombstones,
+          'sessions',
+          current.sessions.map((session) => session.id),
+          timestamp,
+        );
+
+        const reset: AppData = {
+          ...INITIAL_DATA,
+          ...stampAllEntities(
+            { ...INITIAL_DATA, profile: current.profile },
+            timestamp,
+          ),
+          profile: current.profile,
+          profileUpdatedAt: current.profileUpdatedAt,
+          tombstones,
+        };
+
         set({
-          data: touch({ ...INITIAL_DATA, profile }),
+          data: touch(reset, timestamp),
           lastFinished: null,
         });
       },
@@ -792,6 +1141,7 @@ export const useAppStore = create<AppStore>()(
             routineItems: stored?.routineItems ?? [],
             dailyTasks: stored?.dailyTasks ?? [],
             sessions: stored?.sessions ?? [],
+            tombstones: normalizeTombstones(stored?.tombstones),
           },
         };
       },

@@ -633,4 +633,192 @@ describe('useAppStore sync metadata', () => {
       Date.parse(useAppStore.getState().data.updatedAt),
     ).toBeGreaterThan(Date.parse('2020-01-01T00:00:00.000Z'));
   });
+
+  it('records tombstones when a dated task is deleted', () => {
+    const created = useAppStore.getState().addDatedTask({
+      date: todayKey(),
+      title: 'Correr 5 km',
+      estimatedPomodoros: 1,
+    });
+
+    const before = useAppStore.getState().data;
+    expect(before.dailyTasks[0].updatedAt).toBeTruthy();
+
+    useAppStore.getState().removeDatedTask(created.id);
+
+    const after = useAppStore.getState().data;
+    expect(after.dailyTasks).toHaveLength(0);
+    expect(after.tombstones.dailyTasks).toEqual([
+      { id: created.id, deletedAt: after.updatedAt },
+    ]);
+  });
+
+  it('records per-field timestamps when settings change', () => {
+    useAppStore.getState().updateSettings({ focusMinutes: 50 });
+
+    const data = useAppStore.getState().data;
+    expect(data.settingsUpdatedAt?.focusMinutes).toBe(data.updatedAt);
+    expect(data.settingsUpdatedAt?.dailyGoalPomodoros).toBeUndefined();
+  });
+
+  it('resets data leaving tombstones for everything removed', () => {
+    useAppStore.getState().addDatedTask({
+      date: todayKey(),
+      title: 'Treinar',
+      estimatedPomodoros: 1,
+    });
+    useAppStore.getState().resetData();
+
+    const data = useAppStore.getState().data;
+    expect(data.dailyTasks).toHaveLength(0);
+    expect(data.tombstones.dailyTasks).toHaveLength(1);
+    expect(data.tombstones.dailyTasks[0].deletedAt).toBe(data.updatedAt);
+  });
+});
+
+describe('useAppStore merge import (modo somar)', () => {
+  const studyRoutine = {
+    id: 'import-mat-1',
+    title: 'Estudos · Matemática',
+    notes: 'Abra docs/plano-matematica-portugues.md',
+    weekdays: [1, 3],
+    scheduledTime: '20:00',
+    estimatedPomodoros: 2,
+    active: true,
+    createdAt: '2026-12-25T12:00:00.000Z',
+    links: [
+      {
+        id: 'khan-mat',
+        label: 'Khan Academy · Matemática',
+        url: 'https://pt.khanacademy.org/math',
+      },
+    ],
+  };
+
+  beforeEach(() => {
+    resetStore();
+  });
+
+  it('adiciona só itens novos e não mexe em nada do estado atual', () => {
+    useAppStore.getState().updateProfileName('Allan');
+    useAppStore.getState().addRoutineItem({
+      title: 'Ler 20 páginas',
+      weekdays: [0],
+      estimatedPomodoros: 1,
+    });
+    useAppStore.getState().addDatedTask({
+      date: todayKey(),
+      title: 'Tarefa de hoje',
+      estimatedPomodoros: 1,
+    });
+
+    const before = useAppStore.getState().data;
+    const raw = JSON.stringify({
+      schemaVersion: 1,
+      routineItems: [
+        studyRoutine,
+        {
+          id: 'import-mat-2',
+          title: 'Ler 20 páginas',
+          weekdays: [2],
+          estimatedPomodoros: 1,
+          active: true,
+          createdAt: '2026-12-25T12:00:00.000Z',
+        },
+      ],
+      // Dados "perigosos" que NÃO devem entrar no modo somar:
+      sessions: [
+        {
+          id: 's-foreign',
+          mode: 'focus',
+          plannedSeconds: 1500,
+          startedAt: '2026-12-24T18:00:00.000Z',
+          pausedSeconds: 0,
+          status: 'completed',
+        },
+      ],
+      profile: { name: 'Outra pessoa' },
+      settings: { focusMinutes: 99 },
+    });
+
+    const result = useAppStore.getState().importData(raw, { mode: 'merge' });
+
+    const data = useAppStore.getState().data;
+    expect(result.mode).toBe('merge');
+    expect(result.added).toBe(1);
+    expect(result.skipped).toBe(1);
+    expect(data.routineItems).toHaveLength(2);
+    expect(data.routineItems.some((item) => item.id === 'import-mat-1')).toBe(
+      true,
+    );
+    // Perfil, settings, tarefas e sessões ficam exatamente como estavam.
+    expect(data.profile.name).toBe('Allan');
+    expect(data.settings.focusMinutes).toBe(before.settings.focusMinutes);
+    expect(
+      data.dailyTasks.some((task) => task.title === 'Tarefa de hoje'),
+    ).toBe(true);
+    expect(data.sessions).toEqual(before.sessions);
+    // Nenhum tombstone: nada foi marcado como apagado.
+    expect(data.tombstones.routineItems).toHaveLength(0);
+    expect(data.tombstones.dailyTasks).toHaveLength(0);
+    expect(data.tombstones.sessions).toHaveLength(0);
+  });
+
+  it('é idempotente: importar o mesmo arquivo duas vezes não duplica', () => {
+    const raw = JSON.stringify({
+      schemaVersion: 1,
+      routineItems: [studyRoutine],
+    });
+
+    useAppStore.getState().importData(raw, { mode: 'merge' });
+    const result = useAppStore.getState().importData(raw, { mode: 'merge' });
+
+    const data = useAppStore.getState().data;
+    expect(result.added).toBe(0);
+    expect(result.skipped).toBe(1);
+    expect(data.routineItems).toHaveLength(1);
+  });
+
+  it('ignora itens sem id ou sem título em vez de quebrar o estado', () => {
+    const raw = JSON.stringify({
+      schemaVersion: 1,
+      routineItems: [
+        studyRoutine,
+        { id: '', title: 'Sem id', weekdays: [1], estimatedPomodoros: 1 },
+        {
+          id: 'sem-titulo',
+          title: '',
+          weekdays: [1],
+          estimatedPomodoros: 1,
+        },
+      ],
+    });
+
+    const result = useAppStore.getState().importData(raw, { mode: 'merge' });
+
+    expect(result.added).toBe(1);
+    expect(result.skipped).toBe(2);
+    expect(useAppStore.getState().data.routineItems).toHaveLength(1);
+  });
+
+  it('mantém o modo substituir como antes (tombstone no que falta)', () => {
+    useAppStore.getState().addRoutineItem({
+      title: 'Rotina atual',
+      weekdays: [0],
+      estimatedPomodoros: 1,
+    });
+
+    const raw = JSON.stringify({
+      schemaVersion: 1,
+      routineItems: [studyRoutine],
+    });
+
+    const result = useAppStore.getState().importData(raw);
+
+    const data = useAppStore.getState().data;
+    expect(result.mode).toBe('replace');
+    expect(data.routineItems).toHaveLength(1);
+    expect(data.routineItems[0].id).toBe('import-mat-1');
+    expect(data.tombstones.routineItems).toHaveLength(1);
+  });
 });

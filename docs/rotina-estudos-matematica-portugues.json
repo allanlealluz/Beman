@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-25T12:00:00.000Z",
+  "_aviso": "Arquivo de rotina (só routineItems). Importe em Ajustes → Importar JSON com o modo 'Somar itens de rotina' para adicionar sem apagar seus dados.",
+  "routineItems": [
+    {
+      "id": "est-mat-teoria",
+      "title": "Matemática · Seg · Teoria e exemplos",
+      "notes": "Abra docs/plano-matematica-portugues.md → módulo da semana (M1..M10) seguindo o cronograma de 12 semanas.\nPomodoro 1: leia o resumo e reproduza as fórmulas/regras de memória.\nPomodoro 2: refaça os exemplos resolvidos sem olhar a solução.\nCritério de 'aprendi': explicar a regra em voz alta sem consulta.",
+      "weekdays": [1],
+      "scheduledTime": "20:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-25T12:00:00.000Z",
+      "links": [
+        {
+          "id": "est-plano",
+          "label": "Plano Matemática e Português (docs)",
+          "url": "https://github.com/mariavence/Beman/blob/main/docs/plano-matematica-portugues.md"
+        },
+        {
+          "id": "est-somatematica",
+          "label": "Só Matemática · Ensino médio",
+          "url": "https://www.somatematica.com.br/emedio.php"
+        },
+        {
+          "id": "est-brasilescola-mat",
+          "label": "Brasil Escola · Matemática",
+          "url": "https://brasilescola.uol.com.br/matematica/"
+        },
+        {
+          "id": "est-khan-mat",
+          "label": "Khan Academy (pt) · Matemática",
+          "url": "https://pt.khanacademy.org/math"
+        }
+      ]
+    },
+    {
+      "id": "est-mat-exercicios",
+      "title": "Matemática · Qua · Exercícios e correção",
+      "notes": "Mesmo módulo da semana.\nPomodoro 3: faça os exercícios do módulo no caderno (sem consultar o gabarito).\nPomodoro 4: corrija com o gabarito e registre cada erro no diário de estudo.\nConfira a seção 'Erros comuns' do módulo antes de terminar.",
+      "weekdays": [3],
+      "scheduledTime": "20:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-25T12:00:00.000Z",
+      "links": [
+        {
+          "id": "est-plano-mat",
+          "label": "Plano Matemática e Português (docs)",
+          "url": "https://github.com/mariavence/Beman/blob/main/docs/plano-matematica-portugues.md"
+        },
+        {
+          "id": "est-brasilescola-exerc",
+          "label": "Brasil Escola · Exercícios de Matemática",
+          "url": "https://brasilescola.uol.com.br/exercicios/matematica/"
+        }
+      ]
+    },
+    {
+      "id": "est-por-teoria",
+      "title": "Português · Ter · Teoria e exemplos",
+      "notes": "Abra docs/plano-matematica-portugues.md → módulo da semana (P1..P10) seguindo o cronograma de 12 semanas.\nPomodoro 1: leia o resumo e anote as regras principais.\nPomodoro 2: refaça os exemplos resolvidos sem olhar a solução.\nDúvida de conjugação? Use conjugacao.com.br (link abaixo).",
+      "weekdays": [2],
+      "scheduledTime": "20:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-25T12:00:00.000Z",
+      "links": [
+        {
+          "id": "est-plano-por",
+          "label": "Plano Matemática e Português (docs)",
+          "url": "https://github.com/mariavence/Beman/blob/main/docs/plano-matematica-portugues.md"
+        },
+        {
+          "id": "est-soportugues",
+          "label": "Só Português (portal)",
+          "url": "https://www.soportugues.com.br/"
+        },
+        {
+          "id": "est-brasilescola-por",
+          "label": "Brasil Escola · Gramática",
+          "url": "https://brasilescola.uol.com.br/gramatica/"
+        },
+        {
+          "id": "est-normaculta",
+          "label": "Norma Culta · Língua Portuguesa",
+          "url": "https://www.normaculta.com.br/"
+        }
+      ]
+    },
+    {
+      "id": "est-por-exercicios",
+      "title": "Português · Qui · Exercícios e correção",
+      "notes": "Mesmo módulo da semana.\nPomodoro 3: faça os exercícios do módulo no caderno.\nPomodoro 4: corrija com o gabarito e registre cada erro no diário de estudo.\nPara verbos, confira em conjugacao.com.br antes de errar a forma.",
+      "weekdays": [4],
+      "scheduledTime": "20:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-25T12:00:00.000Z",
+      "links": [
+        {
+          "id": "est-plano-por-ex",
+          "label": "Plano Matemática e Português (docs)",
+          "url": "https://github.com/mariavence/Beman/blob/main/docs/plano-matematica-portugues.md"
+        },
+        {
+          "id": "est-conjugacao",
+          "label": "Conjugação de verbos",
+          "url": "https://www.conjugacao.com.br/"
+        },
+        {
+          "id": "est-normaculta-ex",
+          "label": "Norma Culta · Exercícios",
+          "url": "https://www.normaculta.com.br/exercicios/"
+        }
+      ]
+    },
+    {
+      "id": "est-revisao-sex",
+      "title": "Estudos · Sex · Revisão da semana",
+      "notes": "Revisão mista da semana.\nPomodoro 1: releia o diário de estudo e refaça só os exercícios que errou.\nPomodoro 2: 5 questões de ENEM/vestibular (Matemática + Português) ou um mini-simulado.\nFeche atualizando o 'Semana N' e anotando a próxima aula no diário.",
+      "weekdays": [5],
+      "scheduledTime": "20:00",
+      "estimatedPomodoros": 2,
+      "active": true,
+      "createdAt": "2026-12-25T12:00:00.000Z",
+      "links": [
+        {
+          "id": "est-plano-rev",
+          "label": "Plano Matemática e Português (docs)",
+          "url": "https://github.com/mariavence/Beman/blob/main/docs/plano-matematica-portugues.md"
+        },
+        {
+          "id": "est-khan-por",
+          "label": "Khan Academy (pt) · Português",
+          "url": "https://pt.khanacademy.org/humanities/grammar"
+        }
+      ]
+    }
+  ]
+}

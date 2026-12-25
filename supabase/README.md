@@ -38,15 +38,19 @@ VITE_SUPABASE_GOOGLE=false
 ## 3. Criar a tabela e as políticas
 
 1. No painel, abra **SQL Editor → New query**.
-2. Cole todo o conteúdo de
-   [`migrations/20261212000000_app_state.sql`](./migrations/20261212000000_app_state.sql)
-   e clique em **Run**.
+2. Rode os arquivos de `migrations/` em ordem:
+   - [`20261212000000_app_state.sql`](./migrations/20261212000000_app_state.sql);
+   - [`20261225000000_app_state_progress_guard.sql`](./migrations/20261225000000_app_state_progress_guard.sql);
+   - [`20261225000100_app_state_revision_merge.sql`](./migrations/20261225000100_app_state_revision_merge.sql).
 
 Isso cria:
 
 - `public.app_state` — uma linha por usuário, com todo o estado do app em `jsonb`;
 - RLS ligada, com políticas que só deixam cada pessoa ler/gravar a própria linha;
-- um trigger que atualiza `updated_at` a cada escrita.
+- um trigger que atualiza `updated_at` a cada escrita;
+- a coluna `revision` e a RPC `beman_save_app_state`, que grava por
+  compare-and-swap e devolve o estado atual quando outro aparelho gravou antes;
+- escrita direta na tabela bloqueada para clientes autenticados: só a RPC grava.
 
 Conferir depois: **Table Editor → app_state** deve existir, e **Authentication →
 Policies** deve mostrar as quatro políticas `app_state_*_own`.
@@ -115,18 +119,28 @@ Se um dia usar o deploy contínuo do Cloudflare Pages (build no servidor), cadas
   `sessions`) vira uma linha em `app_state`, por usuário.
 - Cada alteração local carimba `updatedAt` e agenda um envio com debounce de
   ~1,2s.
-- Ao entrar ou abrir o app, o cliente compara o carimbo local com o remoto:
-  - remoto mais novo → baixa e aplica;
-  - local mais novo → envia;
-  - empate → nada.
+- Cada entidade (item de rotina, tarefa, sessão) tem seu próprio `updatedAt`;
+  configurações e perfil têm carimbo por campo.
+- Ao entrar, abrir ou após uma alteração local, o cliente busca o remoto e
+  **mescla** os dois estados:
+  - entidades são unidas por id; na mesma entidade vence o `updatedAt` mais novo;
+  - deleções viram tombstones e se propagam para os outros aparelhos;
+  - configurações e perfil mesclam por campo, preservando edições diferentes.
+- O envio usa a RPC `beman_save_app_state` com a `revision` esperada. Se outro
+  aparelho gravou antes, a RPC devolve `accepted: false` com o estado atual; o
+  cliente mescla de novo e repete. Assim nenhum aparelho sobrescreve o documento
+  inteiro com uma cópia atrasada.
+- Se um aparelho antigo tentar escrita direta na tabela, a permissão foi revogada;
+  ele precisa atualizar o app para sincronizar.
 - A cada 5 minutos, com a aba visível, ele tenta buscar mudanças de outro
   dispositivo. Também tenta de novo quando a conexão volta.
 - O `localStorage` continua sendo a fonte offline. Sem internet, tudo funciona e
   o envio fica pendente até a próxima alteração/conexão.
 
-Limitação conhecida: é *last-write-wins*. Se duas pessoas usarem a mesma conta em
-dois aparelhos ao mesmo tempo, a última alteração vence e a outra pode ser
-sobrescrita. Para uso pessoal em um aparelho por vez, funciona bem.
+Limitação conhecida: o merge evita perder o documento inteiro, mas edições
+simultâneas na **mesma** entidade continuam resolvidas por `updatedAt` (a mais
+nova vence). Para uso pessoal em vários aparelhos, cada aparelho pode ficar
+offline e sincronizar depois sem apagar o progresso dos outros.
 
 ## Problemas comuns
 

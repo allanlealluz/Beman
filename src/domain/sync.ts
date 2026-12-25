@@ -1,9 +1,12 @@
+import { remoteHasMoreProgress } from './progress';
 import type { AppData } from './types';
 
 export interface RemoteState {
   data: AppData;
   /** `updated_at` gravado pelo banco, em ISO. */
   updatedAt: string;
+  /** Revisão monotônica da linha, usada para compare-and-swap no envio. */
+  revision: number;
 }
 
 export type SyncDecision = 'push' | 'pull' | 'noop';
@@ -26,9 +29,11 @@ export function remoteUpdatedAt(remote: RemoteState): number {
 }
 
 /**
- * Resolução de conflito simples (last-write-wins).
+ * Resolução de conflito: progresso primeiro, depois last-write-wins.
  *
  * - Sem estado remoto: envia o local.
+ * - Remoto tem todo o progresso local e algo mais: baixa o remoto, mesmo que
+ *   o carimbo local seja mais novo (aparelho desatualizado não apaga avanço).
  * - Remoto mais novo: baixa o remoto.
  * - Local mais novo: envia o local.
  * - Empate: nada a fazer.
@@ -41,6 +46,8 @@ export function decideSync(
   remote: RemoteState | null,
 ): SyncDecision {
   if (!remote) return 'push';
+
+  if (remoteHasMoreProgress(local, remote.data)) return 'pull';
 
   const localTs = localUpdatedAt(local);
   const remoteTs = remoteUpdatedAt(remote);

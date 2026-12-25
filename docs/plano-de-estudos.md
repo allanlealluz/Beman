@@ -34,6 +34,8 @@ Links de apoio:
 - W3Schools Git: <https://www.w3schools.com/git/>
 - GitHub Docs (pt-BR): <https://docs.github.com/pt>
 - roadmap.sh DevOps: <https://roadmap.sh/devops>
+- 🧪 LabEx (labs práticos de Linux/DevOps): <https://labex.io/learn>
+- 🧪 Coddy (prática interativa de código): <https://coddy.tech/>
 
 ## Rotina no Beman
 
@@ -116,12 +118,14 @@ estados (`hover`, `focus-visible`, `disabled`), acessibilidade básica.
 - 🧪 Acessibilidade (MDN): <https://developer.mozilla.org/pt-BR/docs/Learn/Accessibility>
 - 🧪 WCAG 2.2 (referência rápida): <https://www.w3.org/WAI/WCAG22/quickref/>
 - 🧪 Lighthouse: <https://developer.chrome.com/docs/lighthouse/overview>
+- 🧪 Coddy HTML/CSS (prática interativa): <https://coddy.tech/>
 
 ### Exercícios
 
 1. Troque a paleta (rose → outra) só em `globals.css` + classes e veja o site mudar inteiro.
 2. Crie um componente `Button` com variantes (`primary`, `secondary`, `danger`) usando props.
 3. Passe a home no Lighthouse (aba de acessibilidade) e corrija o que ele apontar.
+4. No Coddy, faça uma sessão curta de HTML/CSS (flexbox, grid ou responsividade) e replique o layout aprendido num componente simples do projeto.
 
 ### 🛠️ Como aplicar
 
@@ -129,6 +133,7 @@ estados (`hover`, `focus-visible`, `disabled`), acessibilidade básica.
 - Troque **um** token de cor em `@theme` e observe o alcance da mudança. Se precisar editar 20 componentes, o design system está vazando.
 - Implemente o `Button` com um tipo `variant` (união de strings) e use-o em 3 lugares. Se surgir `!important`, o componente está mal desenhado.
 - Rode o Lighthouse em modo mobile e trate primeiro os erros de contraste e de nome acessível.
+- Se sobrar tempo, use o Coddy para praticar um conceito isolado (CSS grid/flex, seletores ou Tailwind) antes de voltar ao projeto.
 
 ---
 
@@ -152,12 +157,14 @@ estados (`hover`, `focus-visible`, `disabled`), acessibilidade básica.
 - 📘 `localStorage` (MDN): <https://developer.mozilla.org/pt-BR/docs/Web/API/Window/localStorage>
 - 🗺️ Roadmap React: <https://roadmap.sh/react>
 - 🎓 W3Schools React: <https://www.w3schools.com/react/>
+- 🧪 Coddy (prática interativa de JS/React): <https://coddy.tech/>
 
 ### Exercícios
 
 1. Explique por que `limparCarrinho` num `useEffect` sem cuidado pode entrar em loop infinito (olhe `components/LimparCarrinho.tsx`).
 2. Adicione um Context de "favoritos" com persistência em `localStorage`.
 3. Faça um componente de "toast" (mensagem que aparece e some) sem biblioteca.
+4. No Coddy, faça um desafio curto de JavaScript (arrays, objetos ou funções) para aquecer antes de implementar o Context de favoritos.
 
 ### 🛠️ Como aplicar
 
@@ -187,12 +194,14 @@ estados (`hover`, `focus-visible`, `disabled`), acessibilidade básica.
 - 🗺️ Roadmap TypeScript: <https://roadmap.sh/typescript>
 - 🎓 W3Schools TypeScript: <https://www.w3schools.com/typescript/>
 - 🧪 Desafios de tipos: <https://github.com/type-challenges/type-challenges>
+- 🧪 Coddy TypeScript (prática interativa): <https://coddy.tech/landing/typescript>
 
 ### Exercícios
 
 1. Entenda `ResultadoItens` em `lib/validar-itens.ts`: por que `ok: true/false` separa os casos?
 2. Estenda `Session` do NextAuth com um campo novo e veja o editor acusar erro até você tipar.
 3. Escreva uma função genérica `agrupar<T>(lista: T[], chave: (item: T) => string)`.
+4. No Coddy (TypeScript), pratique tipos, uniões e generics em exercícios curtos e depois aplique o mesmo padrão no código da loja.
 
 ### 🛠️ Como aplicar
 
@@ -226,6 +235,7 @@ estados (`hover`, `focus-visible`, `disabled`), acessibilidade básica.
 - 📘 Metadata: <https://nextjs.org/docs/app/getting-started/metadata-and-og-images>
 - 📘 `proxy.ts` (era middleware): <https://nextjs.org/docs/app/api-reference/file-conventions/proxy>
 - 🗺️ Roadmap Next.js: <https://roadmap.sh/nextjs>
+- 🧪 Coddy Next.js/React (prática interativa): <https://coddy.tech/>
 
 > W3Schools não tem tutorial de Next.js. Aqui a doc oficial + o Next.js Learn
 > cobrem melhor o assunto.
@@ -235,6 +245,7 @@ estados (`hover`, `focus-visible`, `disabled`), acessibilidade básica.
 1. Crie a página `/sobre` e um route handler `GET /api/health` que retorna `{ ok: true }`.
 2. Explique por que `/produtos` precisa ser dinâmica.
 3. Mova a ação de avançar pedido de `app/admin/pedidos/page.tsx` para um arquivo de actions separado.
+4. No Coddy (trilha de Next.js/React), faça um exercício de rota/página ou componente e compare com a estrutura do `app/` deste projeto.
 
 ### 🛠️ Como aplicar
 
@@ -300,12 +311,14 @@ consultas por índice, regras de segurança, idempotência.
 - 📘 Emulator Suite (para testar sem tocar em produção): <https://firebase.google.com/docs/emulator-suite>
 - 🗺️ Roadmap Databases: <https://roadmap.sh/databases>
 - 🎓 W3Schools Node.js (para o script de seed): <https://www.w3schools.com/nodejs/>
+- 🧪 Coddy SQL (prática de consultas, útil como base): <https://coddy.tech/landing/sql>
 
 ### Exercícios
 
 1. Explique a diferença entre `criarPedido` e `marcarPedidoPago` (por que o segundo é uma transação?).
 2. Crie a coleção `cupons` com um script de seed e um campo `ativo`.
 3. Escreva regras do Firestore negando tudo ao cliente e explique por que a loja continua funcionando.
+4. No Coddy (SQL), pratique `SELECT`/`WHERE`/`JOIN` básicos e depois traduza mentalmente: como a mesma pergunta seria feita numa coleção do Firestore (consulta por campo, filtro, índice)?
 
 ### 🛠️ Como aplicar
 
@@ -374,6 +387,7 @@ SSRF, dependências,"fronteira de confiança → controle ausente → impacto".
 - 🗺️ Roadmap Cyber Security: <https://roadmap.sh/cyber-security>
 - 🎓 W3Schools Cyber Security: <https://www.w3schools.com/cybersecurity/>
 - 🧪 PortSwigger Web Security Academy (labs grátis): <https://portswigger.net/web-security>
+- 🧪 LabEx Cybersecurity (labs práticos): <https://labex.io/learn/cybersecurity>
 - 📘 `npm audit`: <https://docs.npmjs.com/cli/v11/commands/npm-audit>
 
 ### Exercícios
@@ -409,6 +423,9 @@ preview vs produção, variáveis de ambiente por ambiente.
 - 📘 Deployments (preview e produção): <https://vercel.com/docs/deployments>
 - 🎓 W3Schools Git: <https://www.w3schools.com/git/>
 - 🗺️ Roadmap DevOps: <https://roadmap.sh/devops>
+- 🧪 LabEx Linux (labs práticos): <https://labex.io/learn/linux>
+- 🧪 LabEx DevOps (labs práticos): <https://labex.io/learn/devops>
+- 🧪 Coddy Git (prática interativa): <https://coddy.tech/landing/git>
 - 📘 SemVer (pt-BR): <https://semver.org/lang/pt-BR/>
 - 📘 Conventional Commits (pt-BR): <https://www.conventionalcommits.org/pt-br/v1.0.0/>
 
@@ -417,6 +434,7 @@ preview vs produção, variáveis de ambiente por ambiente.
 1. Abra um Pull Request usando o template e veja o CI rodar.
 2. Quebre o CI de propósito (um erro de tipo) e conserte.
 3. Crie a tag `v1.0.1` e uma Release no GitHub.
+4. No Coddy (Git), pratique o fluxo de branch/commit/merge num exercício rápido antes de repetir o mesmo fluxo no repositório real.
 
 ### 🛠️ Como aplicar
 
@@ -424,6 +442,7 @@ preview vs produção, variáveis de ambiente por ambiente.
 - Quebre o `tsc --noEmit` de propósito, veja o check vermelho e conserte com um commit novo (não com force-push).
 - Crie a tag anotada (`git tag -a v1.0.1 -m "..."`) e a Release com notas.
 - Na Vercel, compare o deploy de preview do PR com o de produção. Troque uma env var só em Preview e observe.
+- Se o Git ainda estiver inseguro, use o Coddy Git como aquecimento antes de mexer no repositório da loja.
 
 ---
 
@@ -504,6 +523,8 @@ admin é checado duas vezes.
 - JavaScript.info: <https://javascript.info/>
 - freeCodeCamp: <https://www.freecodecamp.org/learn>
 - web.dev (performance e boas práticas): <https://web.dev/>
+- LabEx (labs práticos de programação, Linux, DevOps e segurança): <https://labex.io/learn>
+- Coddy (prática interativa de programação, do básico a projetos): <https://coddy.tech/>
 
 > **Dica:** W3Schools é bom para consulta rápida e exercício; quando a dúvida
 > for "por quê" e não "como", vá para a documentação oficial ou para a MDN.
